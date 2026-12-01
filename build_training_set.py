@@ -1,6 +1,4 @@
-# build_training_set.py -- ALIGNED WITH LIVE API FEATURES
-# Counting stats = season-to-date totals as of PRIOR GW (matches bootstrap-static).
-# Price in £m, ownership in %, position as int. Leak-free.
+# build_training_set.py -- LIVE-ALIGNED FEATURES (Clean & Runnable)
 import re
 import warnings
 from pathlib import Path
@@ -39,9 +37,8 @@ def load_gw_files(season_dir):
     if not gws_dir.exists():
         log(f"  [{season_dir.name}] No 'gws/' folder.")
         return None
-    csvs = sorted(gws_dir.glob("gw*.csv"))
     frames = []
-    for f in csvs:
+    for f in sorted(gws_dir.glob("gw*.csv")):
         try:
             df = pd.read_csv(f, low_memory=False)
             if "round" not in df.columns:
@@ -51,9 +48,7 @@ def load_gw_files(season_dir):
             frames.append(df)
         except Exception as e:
             log(f"    ! Failed reading {f.name}: {e}")
-    if not frames:
-        return None
-    return pd.concat(frames, ignore_index=True)
+    return pd.concat(frames, ignore_index=True) if frames else None
 
 
 def process_season(season_dir):
@@ -72,7 +67,7 @@ def process_season(season_dir):
     out["player_id"] = out["player_id"].astype(int)
     out["gw"] = out["gw"].astype(int)
 
-    # Position: try gw file, then cleaned_players.csv
+    # Position: gw file, else cleaned_players.csv
     pos = None
     for c in ["element_type", "position"]:
         if c in raw.columns:
@@ -89,43 +84,44 @@ def process_season(season_dir):
     out["position"] = pos if pos is not None else np.nan
 
     # Per-GW counting stats
-    src = {
-        "minutes": "minutes", "starts": "starts", "goals": "goals_scored",
-        "assists": "assists", "bonus": "bonus", "clean_sheets": "clean_sheets",
-        "xg": "expected_goals", "xa": "expected_assists",
-    }
+    src = {"minutes": "minutes", "starts": "starts", "goals": "goals_scored",
+           "assists": "assists", "bonus": "bonus", "clean_sheets": "clean_sheets",
+           "xg": "expected_goals", "xa": "expected_assists"}
     for dst, s in src.items():
         out[dst] = pd.to_numeric(raw.get(s), errors="coerce").fillna(0)
 
-    def_cols = [c for c in ["tackles", "interceptions", "blocks", "clearances"] if c in raw.columns]
+    def_cols = [c for c in ["tackles", "interceptions", "blocks", "clearances"]
+                if c in raw.columns]
     if def_cols:
-        out["def_actions_sum"] = raw[def_cols].apply(pd.to_numeric, errors="coerce").fillna(0).sum(axis=1)
+        out["def_actions_sum"] = raw[def_cols].apply(
+            pd.to_numeric, errors="coerce").fillna(0).sum(axis=1)
     elif "defensive_contribution" in raw.columns:
-        out["def_actions_sum"] = pd.to_numeric(raw["defensive_contribution"], errors="coerce").fillna(0)
+        out["def_actions_sum"] = pd.to_numeric(
+            raw["defensive_contribution"], errors="coerce").fillna(0)
     else:
         out["def_actions_sum"] = 0.0
 
-    # Price: vaastav 'value' is tenths of £m -> convert to £m (matches live)
+    # Price: vaastav 'value' is tenths of £m -> £m (matches live)
     val = pd.to_numeric(raw.get("value"), errors="coerce")
     out["price_m"] = val / 10.0 if val.median() > 25 else val
 
-    # Ownership: 'selected' is owner COUNT -> approximate % of managers
+    # Ownership: 'selected' is owner count -> approx % of managers
     sel = pd.to_numeric(raw.get("selected"), errors="coerce").fillna(0)
-    gw_total = sel.groupby(out["gw"]).transform("sum") / 15.0  # ~15 picks per manager
+    gw_total = sel.groupby(out["gw"]).transform("sum") / 15.0
     out["sel_pct"] = (sel / gw_total.replace(0, np.nan) * 100.0).clip(0, 100).fillna(0)
 
-    # Context
     out["is_home"] = pd.to_numeric(raw.get("was_home"), errors="coerce").fillna(0).astype(int)
+    opp = pd.to_numeric(raw.get("opponent_team"), errors="coerce")
 
-    # FDR from fixtures.csv
+    # Real FDR via opponent + home/away
     out["fdr"] = 3.0
     fix_path = season_dir / "fixtures.csv"
-    if fix_path.exists():
+    if fix_path.exists() and opp is not None:
         try:
             fx = pd.read_csv(fix_path)
-            gw_c = next((c for c in fx.columns if c.lower() in ["round", "event"]), None)
-            h_c = next((c for c in fx.columns if c.lower() in ["team_h_code", "home_team"]), None)
-            a_c = next((c for c in fx.columns if c.lower() in ["team_a_code", "away_team"]), None)
+            gw_c = next((c for c in fx.columns if c.lower() in ["event", "round"]), None)
+            h_c = next((c for c in fx.columns if c.lower() in ["team_h", "team_h_code", "home_team"]), None)
+            a_c = next((c for c in fx.columns if c.lower() in ["team_a", "team_a_code", "away_team"]), None)
             hd_c = next((c for c in fx.columns if "diff" in c.lower() and "h" in c.lower()), None)
             ad_c = next((c for c in fx.columns if "diff" in c.lower() and "a" in c.lower()), None)
             if gw_c and h_c and a_c:
@@ -134,10 +130,11 @@ def process_season(season_dir):
                     g = int(r[gw_c])
                     hd = float(r[hd_c]) if hd_c and not pd.isna(r[hd_c]) else 3.0
                     ad = float(r[ad_c]) if ad_c and not pd.isna(r[ad_c]) else 3.0
-                    lookup[(g, int(r[h_c]))] = hd
-                    lookup[(g, int(r[a_c]))] = ad
-                # player's team unknown in gw files; use opponent-agnostic mean of the two? 
-                # Safer: leave 3.0 unless we can map team. Keep default.
+                    lookup[(g, int(r[a_c]), 1)] = hd
+                    lookup[(g, int(r[h_c]), 0)] = ad
+                out["fdr"] = [lookup.get((g, int(o), h), 3.0)
+                              if not pd.isna(o) else 3.0
+                              for g, o, h in zip(out["gw"], opp, out["is_home"])]
         except Exception as e:
             log(f"  [{name}] FDR calc failed: {e}")
 
@@ -147,7 +144,7 @@ def process_season(season_dir):
 
 
 def add_aligned_features(df):
-    """Season-to-date totals as of PRIOR GW + form lags. Matches live API semantics."""
+    """Season-to-date totals as of PRIOR GW + form lags (matches live API)."""
     df = df.sort_values(["season", "player_id", "gw"]).reset_index(drop=True)
     gb = df.groupby(["season", "player_id"], sort=False)
 
@@ -156,11 +153,9 @@ def add_aligned_features(df):
     df["form_5"] = gb["y"].transform(lambda s: s.shift(1).rolling(5, min_periods=1).mean())
     df["ppg_lag"] = gb["y"].transform(lambda s: s.shift(1).expanding(min_periods=1).mean())
 
-    # CUMULATIVE through prior GW (this is what bootstrap-static sends live)
     for col in CUM_COLS:
         df[f"{col}_lag1"] = gb[col].transform(
-            lambda s: s.shift(1).expanding(min_periods=1).sum()
-        ).fillna(0)
+            lambda s: s.shift(1).expanding(min_periods=1).sum()).fillna(0)
 
     df["price_lag1"] = gb["price_m"].shift(1)
     df["sel_lag1"] = gb["sel_pct"].shift(1)
@@ -171,18 +166,19 @@ def main():
     log("=" * 70)
     log("FPL TRAINING SET BUILDER -- LIVE-ALIGNED FEATURES")
     log("=" * 70)
-    frames = [f for sd in discover_seasons() if (f := process_season(sd)) is not None]
+    frames = []
+    for sd in discover_seasons():
+        f = process_season(sd)
+        if f is not None:
+            frames.append(f)
     if not frames:
         raise RuntimeError("No data processed.")
     df = pd.concat(frames, ignore_index=True)
     df = add_aligned_features(df)
     df = df[df["y"].notna()].copy()
     df.to_csv(OUT_CSV, index=False)
-
-    log("=" * 70)
     log(f"Rows: {len(df):,} | Players: {df['player_id'].nunique():,}")
-    log("Feature ranges (should now match live API scale):")
-    log(df[["minutes_lag1", "goals_lag1", "price_lag1", "sel_lag1"]]
+    log(df[["minutes_lag1", "goals_lag1", "price_lag1", "sel_lag1", "fdr"]]
         .describe().round(2).to_string())
     log("DONE.")
 
