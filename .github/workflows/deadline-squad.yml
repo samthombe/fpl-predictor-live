@@ -1,0 +1,35 @@
+name: Deadline Squad Generator
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"   # every 2h; the script self-gates to the deadline window
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deadline-squad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Generate deadline squad
+        run: python deadline_squad_job.py
+      - name: Commit squad artifacts
+        run: |
+          git config user.name "FPL-AutoBot"
+          git config user.email "bot@example.com"
+          if [[ $(git status --porcelain squad_latest.json squad_history/) ]]; then
+            git add squad_latest.json squad_history/
+            git commit -m "Deadline squad update $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push origin main
+          else
+            echo "No squad change this run."
+          fi
