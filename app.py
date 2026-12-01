@@ -365,3 +365,35 @@ with tabs[5]:
                     "scaling each player's neutral rate by their club's fixture difficulty and "
                     "double/blank gameweeks. Form changes and injuries after this week are not modelled."
                 )
+                # ---------- AUTO DEADLINE SQUAD ----------
+import json as _json
+from pathlib import Path as _Path
+_sq_file = _Path(__file__).resolve().parent / "squad_latest.json"
+if _sq_file.exists():
+    try:
+        sq = _json.loads(_sq_file.read_text())
+        if int(sq.get("gw", 0)) == int(next_gw or 0):
+            with st.expander(
+                f"🤖 Auto Deadline Squad — GW{sq['gw']} "
+                f"(generated {sq['generated_at'][:16]}Z, {sq['hours_before_deadline']}h before deadline)",
+                expanded=True,
+            ):
+                c1, c2, c3, c4 = st.columns(4)
+                c1.metric("XI projected", sq["xi_proj_pts"])
+                c2.metric("Squad cost", f"£{sq['cost']}m")
+                c3.metric("Captain", sq["captain"] or "—")
+                c4.metric("Differential", sq.get("differential") or "—")
+                xdf = pd.DataFrame(sq["xi"])
+                bdf = pd.DataFrame(sq["bench"])
+                cols = [c for c in ["web_name", "position", "team", "price_m",
+                                    "projected_points", "predicted_ceiling",
+                                    "selected_by_percent"] if c in xdf.columns]
+                st.markdown("**Starting XI**")
+                st.dataframe(xdf[cols].round(2), hide_index=True, use_container_width=True)
+                st.markdown("**Bench**")
+                st.dataframe(bdf[cols].round(2), hide_index=True, use_container_width=True)
+        else:
+            st.info(f"🤖 Last auto-squad was for GW{sq.get('gw')}. A GW{next_gw} version "
+                    f"will appear automatically as its deadline approaches.")
+    except Exception as e:
+        st.warning(f"Could not read auto deadline squad: {e}")
