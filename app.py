@@ -1,5 +1,7 @@
-# app.py -- FPL PREDICTOR: PROJECTIONS + SQUAD + CAPTAINCY + NEWS + CHIP PLANNER
+# app.py -- FPL PREDICTOR: PROJECTIONS + SQUAD + CAPTAINCY + NEWS + CHIP PLANNER + TRANSFER LAB
 import html
+import json as _json
+from pathlib import Path as _Path
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -9,6 +11,7 @@ from predictor import project_players, LAST_DEBUG
 from optimizer import optimize_squad, pick_starting_xi
 from news_parser import availability_report
 from chip_planner import get_all_fixtures, build_matrix, windows, swing, recommendations
+from transfer_simulator import analyze_transfer, CAPTAIN_NONE, CAPTAIN_IN, CAPTAIN_SWAP
 
 st.set_page_config(page_title="FPL Edge", page_icon="🏆", layout="wide")
 
@@ -80,7 +83,7 @@ def get_data():
     return load_clean_data()
 
 
-@st.cache_data(ttl=900, show_spinner="Loading fixture calendar...")
+@st.cache_data(ttl=300, show_spinner="Loading fixture calendar...")
 def get_fixtures_cached():
     return get_all_fixtures()
 
@@ -117,12 +120,45 @@ if df.empty:
 
 tabs = st.tabs(["🔥 Projections", "🧠 Squad Builder", "🎯 Captaincy",
                 "🚑 Availability & News", "🃏 Chip Planner", "⚖️ Transfer Lab"])
+
 # ---------------- PROJECTIONS ----------------
 with tabs[0]:
+    # ---------- AUTO DEADLINE SQUAD ----------
+    _sq_file = _Path(__file__).resolve().parent / "squad_latest.json"
+    if _sq_file.exists():
+        try:
+            sq = _json.loads(_sq_file.read_text())
+            if int(sq.get("gw", 0)) == int(next_gw or 0):
+                st.subheader(f"🤖 Auto Deadline Squad — GW{sq['gw']}")
+                st.caption(f"Generated automatically at {sq['generated_at'][:16]}Z ({sq['hours_before_deadline']}h before deadline)")
+                
+                c1, c2, c3, c4 = st.columns(4)
+                c1.metric("XI projected", sq["xi_proj_pts"])
+                c2.metric("Squad cost", f"£{sq['cost']}m")
+                c3.metric("Captain", sq["captain"] or "—")
+                c4.metric("Differential", sq.get("differential") or "—")
+                
+                xdf = pd.DataFrame(sq["xi"])
+                bdf = pd.DataFrame(sq["bench"])
+                cols = [c for c in ["web_name", "position", "team", "price_m",
+                                    "projected_points", "predicted_ceiling",
+                                    "selected_by_percent"] if c in xdf.columns]
+                
+                st.markdown("**Starting XI**")
+                st.dataframe(xdf[cols].round(2), hide_index=True, use_container_width=True)
+                st.markdown("**Bench**")
+                st.dataframe(bdf[cols].round(2), hide_index=True, use_container_width=True)
+                st.markdown("---")
+            else:
+                st.info(f"🤖 Last auto-squad was for GW{sq.get('gw')}. A GW{next_gw} version will appear automatically as its deadline approaches.")
+        except Exception as e:
+            st.warning(f"Could not read auto deadline squad: {e}")
+
     c1, c2, c3 = st.columns(3)
     c1.metric("Available players", len(df))
     c2.metric("Fixtures loaded", len(fixtures) if fixtures else 0)
     c3.metric("Top projected", f"{df.iloc[0]['web_name']} ({df.iloc[0]['projected_points']:.2f})")
+    
     st.subheader("Top 50 projected players")
     show_cols = ["web_name", "position", "team", "price_m", "projected_points",
                  "predicted_floor", "predicted_ceiling", "value", "form",
@@ -282,6 +318,7 @@ with tabs[4]:
 
         st.markdown("#### 🗓 Fixture difficulty matrix (next %d GWs)" % horizon)
         st.dataframe(disp, use_container_width=True)
+
         def _fdr_css(v):
             if pd.isna(v):
                 return "background-color:#121A2B;color:#5A6B85;"
@@ -300,11 +337,7 @@ with tabs[4]:
     else:
         st.info("Fixture calendar unavailable; chip windows cannot be computed right now.")
 
-st.caption("Data: official FPL API · Models retrain automatically every Sunday 02:00 UTC.")
-
 # ---------------- TRANSFER LAB ----------------
-from transfer_simulator import analyze_transfer, CAPTAIN_NONE, CAPTAIN_IN, CAPTAIN_SWAP
-
 with tabs[5]:
     st.subheader("Transfer Lab — hit analysis")
     st.caption("Sell one player, buy another, and see exactly when the points hit pays for itself.")
@@ -365,35 +398,5 @@ with tabs[5]:
                     "scaling each player's neutral rate by their club's fixture difficulty and "
                     "double/blank gameweeks. Form changes and injuries after this week are not modelled."
                 )
-                # ---------- AUTO DEADLINE SQUAD ----------
-import json as _json
-from pathlib import Path as _Path
-_sq_file = _Path(__file__).resolve().parent / "squad_latest.json"
-if _sq_file.exists():
-    try:
-        sq = _json.loads(_sq_file.read_text())
-        if int(sq.get("gw", 0)) == int(next_gw or 0):
-            with st.expander(
-                f"🤖 Auto Deadline Squad — GW{sq['gw']} "
-                f"(generated {sq['generated_at'][:16]}Z, {sq['hours_before_deadline']}h before deadline)",
-                expanded=True,
-            ):
-                c1, c2, c3, c4 = st.columns(4)
-                c1.metric("XI projected", sq["xi_proj_pts"])
-                c2.metric("Squad cost", f"£{sq['cost']}m")
-                c3.metric("Captain", sq["captain"] or "—")
-                c4.metric("Differential", sq.get("differential") or "—")
-                xdf = pd.DataFrame(sq["xi"])
-                bdf = pd.DataFrame(sq["bench"])
-                cols = [c for c in ["web_name", "position", "team", "price_m",
-                                    "projected_points", "predicted_ceiling",
-                                    "selected_by_percent"] if c in xdf.columns]
-                st.markdown("**Starting XI**")
-                st.dataframe(xdf[cols].round(2), hide_index=True, use_container_width=True)
-                st.markdown("**Bench**")
-                st.dataframe(bdf[cols].round(2), hide_index=True, use_container_width=True)
-        else:
-            st.info(f"🤖 Last auto-squad was for GW{sq.get('gw')}. A GW{next_gw} version "
-                    f"will appear automatically as its deadline approaches.")
-    except Exception as e:
-        st.warning(f"Could not read auto deadline squad: {e}")
+
+st.caption("Data: official FPL API · Models retrain automatically every Sunday 02:00 UTC.")
