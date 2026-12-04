@@ -1,4 +1,4 @@
-# app.py -- FPL PREDICTOR: PROJECTIONS + SQUAD + CAPTAINCY + NEWS + CHIP PLANNER + TRANSFER LAB
+# app.py -- FPL EDGE: PROJECTIONS + SQUAD + CAPTAINCY + NEWS + CHIPS + TRANSFER LAB
 import html
 import json as _json
 from pathlib import Path as _Path
@@ -89,7 +89,7 @@ def get_fixtures_cached():
 
 
 try:
-    players, teams, events, fixtures, debug = get_data()
+    players, teams, events, fixtures, debug, all_players = get_data()
 except Exception as e:
     st.error(f"Could not fetch FPL data: {e}")
     st.stop()
@@ -123,34 +123,32 @@ tabs = st.tabs(["🔥 Projections", "🧠 Squad Builder", "🎯 Captaincy",
 
 # ---------------- PROJECTIONS ----------------
 with tabs[0]:
-    # ---------- AUTO DEADLINE SQUAD ----------
     _sq_file = _Path(__file__).resolve().parent / "squad_latest.json"
     if _sq_file.exists():
         try:
             sq = _json.loads(_sq_file.read_text())
             if int(sq.get("gw", 0)) == int(next_gw or 0):
                 st.subheader(f"🤖 Auto Deadline Squad — GW{sq['gw']}")
-                st.caption(f"Generated automatically at {sq['generated_at'][:16]}Z ({sq['hours_before_deadline']}h before deadline)")
-                
+                st.caption(f"Generated automatically at {sq['generated_at'][:16]}Z "
+                           f"({sq['hours_before_deadline']}h before deadline)")
                 c1, c2, c3, c4 = st.columns(4)
                 c1.metric("XI projected", sq["xi_proj_pts"])
                 c2.metric("Squad cost", f"£{sq['cost']}m")
                 c3.metric("Captain", sq["captain"] or "—")
                 c4.metric("Differential", sq.get("differential") or "—")
-                
                 xdf = pd.DataFrame(sq["xi"])
                 bdf = pd.DataFrame(sq["bench"])
                 cols = [c for c in ["web_name", "position", "team", "price_m",
                                     "projected_points", "predicted_ceiling",
                                     "selected_by_percent"] if c in xdf.columns]
-                
                 st.markdown("**Starting XI**")
                 st.dataframe(xdf[cols].round(2), hide_index=True, use_container_width=True)
                 st.markdown("**Bench**")
                 st.dataframe(bdf[cols].round(2), hide_index=True, use_container_width=True)
                 st.markdown("---")
             else:
-                st.info(f"🤖 Last auto-squad was for GW{sq.get('gw')}. A GW{next_gw} version will appear automatically as its deadline approaches.")
+                st.info(f"🤖 Last auto-squad was for GW{sq.get('gw')}. A GW{next_gw} version "
+                        f"will appear automatically as its deadline approaches.")
         except Exception as e:
             st.warning(f"Could not read auto deadline squad: {e}")
 
@@ -158,7 +156,6 @@ with tabs[0]:
     c1.metric("Available players", len(df))
     c2.metric("Fixtures loaded", len(fixtures) if fixtures else 0)
     c3.metric("Top projected", f"{df.iloc[0]['web_name']} ({df.iloc[0]['projected_points']:.2f})")
-    
     st.subheader("Top 50 projected players")
     show_cols = ["web_name", "position", "team", "price_m", "projected_points",
                  "predicted_floor", "predicted_ceiling", "value", "form",
@@ -241,7 +238,12 @@ with tabs[2]:
 # ---------------- AVAILABILITY & NEWS ----------------
 with tabs[3]:
     st.subheader("Availability & injury news")
-    flagged, summ = availability_report(df)
+    ap = all_players.merge(
+        df[["id", "projected_points", "predicted_floor", "predicted_ceiling"]],
+        on="id", how="left")
+    for c in ["projected_points", "predicted_floor", "predicted_ceiling"]:
+        ap[c] = ap[c].fillna(0.0)
+    flagged, summ = availability_report(ap)
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("🚫 Out", summ["out"])
     c2.metric("⚠️ Doubt", summ["doubt"])

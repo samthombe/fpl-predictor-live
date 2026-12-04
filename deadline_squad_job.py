@@ -11,9 +11,9 @@ from optimizer import optimize_squad, pick_starting_xi
 BASE_DIR = Path(__file__).resolve().parent
 LATEST = BASE_DIR / "squad_latest.json"
 HIST_DIR = BASE_DIR / "squad_history"
-WINDOW_OPEN_H = 30.0    # start 30h before deadline
+WINDOW_OPEN_H = 30.0    # start generating 30h before deadline
 WINDOW_CLOSE_H = 0.75   # final run ~45min before deadline
-MIN_GAP_MIN = 55.0      # don't regenerate more than ~hourly
+MIN_GAP_MIN = 55.0      # don't regenerate more often than ~hourly
 
 
 def log(m):
@@ -29,7 +29,7 @@ def _recs(df):
 
 def main():
     now = datetime.now(timezone.utc)
-    players, teams, events, fixtures, debug = load_clean_data()
+    players, teams, events, fixtures, debug, _ = load_clean_data()
     gw = debug.get("next_gw")
     if not gw:
         log("No next GW found; exiting.")
