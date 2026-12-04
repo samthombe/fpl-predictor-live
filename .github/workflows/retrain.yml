@@ -2,55 +2,43 @@ name: Weekly Model Retrain & Deploy
 
 on:
   schedule:
-    # Runs every Sunday at 02:00 UTC (matches your previous local routine)
-    - cron: '0 2 * * 0'
-  workflow_dispatch:  # Allows manual trigger from GitHub UI if needed
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
 
 permissions:
-  contents: write  # Required to push changes back to the repo
+  contents: write
 
 jobs:
   retrain:
     runs-on: ubuntu-latest
-    
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-
-      - name: Install Dependencies
+          python-version: "3.11"
+      - name: Install deps
         run: |
           pip install --upgrade pip
           pip install -r requirements.txt
-
-      - name: Clone Vaastav History Repo
+      - name: Smoke test
+        run: python smoke_test.py
+      - name: Clone vaastav history
         run: |
-          # Shallow clone to save time/space
+          mkdir -p data
           git clone --depth 1 https://github.com/vaastav/Fantasy-Premier-League.git data/vaastav
-
-      - name: Build Training Dataset
-        run: |
-          python build_training_set.py
-
-      - name: Train LightGBM Models
-        run: |
-          python train_model.py
-
-      - name: Commit Updated Models
+      - name: Build training set
+        run: python build_training_set.py
+      - name: Train models
+        run: python train_model.py
+      - name: Commit models
         run: |
           git config user.name "FPL-AutoBot"
           git config user.email "bot@example.com"
-          
-          # Only commit if models actually changed
-          if [[ $(git status --porcelain models/) ]]; then
-            git add models/
-            git commit -m "Auto-retrain: $(date +%Y-%m-%d)"
-            git push origin main
-            echo "✅ Models updated and pushed."
+          git add models/
+          if git diff --cached --quiet; then
+            echo "No model changes."
           else
-            echo "ℹ️ No significant model changes detected."
+            git commit -m "Weekly retrain $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main || true
+            git push origin main
           fi

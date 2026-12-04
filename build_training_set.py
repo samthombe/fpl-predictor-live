@@ -1,4 +1,4 @@
-# build_training_set.py -- LIVE-ALIGNED FEATURES (Clean & Runnable)
+# build_training_set.py -- LIVE-ALIGNED FEATURES (clean, runnable)
 import re
 import warnings
 from pathlib import Path
@@ -67,7 +67,6 @@ def process_season(season_dir):
     out["player_id"] = out["player_id"].astype(int)
     out["gw"] = out["gw"].astype(int)
 
-    # Position: gw file, else cleaned_players.csv
     pos = None
     for c in ["element_type", "position"]:
         if c in raw.columns:
@@ -83,7 +82,6 @@ def process_season(season_dir):
                 pos = out["player_id"].map(mapper)
     out["position"] = pos if pos is not None else np.nan
 
-    # Per-GW counting stats
     src = {"minutes": "minutes", "starts": "starts", "goals": "goals_scored",
            "assists": "assists", "bonus": "bonus", "clean_sheets": "clean_sheets",
            "xg": "expected_goals", "xa": "expected_assists"}
@@ -101,11 +99,9 @@ def process_season(season_dir):
     else:
         out["def_actions_sum"] = 0.0
 
-    # Price: vaastav 'value' is tenths of £m -> £m (matches live)
     val = pd.to_numeric(raw.get("value"), errors="coerce")
     out["price_m"] = val / 10.0 if val.median() > 25 else val
 
-    # Ownership: 'selected' is owner count -> approx % of managers
     sel = pd.to_numeric(raw.get("selected"), errors="coerce").fillna(0)
     gw_total = sel.groupby(out["gw"]).transform("sum") / 15.0
     out["sel_pct"] = (sel / gw_total.replace(0, np.nan) * 100.0).clip(0, 100).fillna(0)
@@ -113,7 +109,6 @@ def process_season(season_dir):
     out["is_home"] = pd.to_numeric(raw.get("was_home"), errors="coerce").fillna(0).astype(int)
     opp = pd.to_numeric(raw.get("opponent_team"), errors="coerce")
 
-    # Real FDR via opponent + home/away
     out["fdr"] = 3.0
     fix_path = season_dir / "fixtures.csv"
     if fix_path.exists() and opp is not None:

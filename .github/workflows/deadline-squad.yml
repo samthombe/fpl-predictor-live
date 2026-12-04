@@ -2,7 +2,7 @@ name: Deadline Squad Generator
 
 on:
   schedule:
-    - cron: "0 */2 * * *"   # every 2h; the script self-gates to the deadline window
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
           if [[ $(git status --porcelain squad_latest.json squad_history/) ]]; then
             git add squad_latest.json squad_history/
             git commit -m "Deadline squad update $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase origin main || true
             git push origin main
           else
             echo "No squad change this run."

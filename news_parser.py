@@ -1,4 +1,4 @@
-# news_parser.py -- INJURY / AVAILABILITY AWARENESS (authoritative FPL feed)
+# news_parser.py -- INJURY / AVAILABILITY AWARENESS
 import pandas as pd
 from datetime import datetime, timezone
 
@@ -26,6 +26,9 @@ def availability_report(players: pd.DataFrame):
     if p.empty:
         return p, {"out": 0, "doubt": 0, "monitor": 0, "fresh24": 0, "fresh48": 0}
 
+    if "chance_pct" not in p.columns and "chance_of_playing_next_round" in p.columns:
+        p["chance_pct"] = pd.to_numeric(p["chance_of_playing_next_round"],
+                                        errors="coerce").fillna(100.0)
     for col, default in [("news", ""), ("news_added", ""), ("status", "a"), ("chance_pct", 100.0)]:
         if col not in p.columns:
             p[col] = default
