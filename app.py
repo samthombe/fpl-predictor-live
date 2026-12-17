@@ -303,7 +303,7 @@ with tabs[4]:
         disp, fdr, cnt = build_matrix(all_fx, teams, start, horizon)
         rec, blanks, doubles, playing = recommendations(fdr, cnt, df, start, horizon)
 
-        st.markdown("#### 🃏 Recommended chip windows")
+        st.markdown("#### 🃏 Recommended chip windows (league-wide)")
         cols = st.columns(4)
         for col, chip in zip(cols, ["Bench Boost", "Triple Captain", "Free Hit", "Wildcard"]):
             r = rec[chip]
@@ -337,6 +337,37 @@ with tabs[4]:
         st.markdown("#### 🔄 Fixture swings (easing = negative delta)")
         sw = swing(fdr, start, horizon).sort_values("delta")
         st.dataframe(sw.head(12).round(2), use_container_width=True, hide_index=True)
+
+        st.markdown("#### 🎒 Personalised chip plan")
+        names = sorted(df["web_name"].unique().tolist())
+        chip_squad = st.multiselect("Select your 15 players to unlock your personal season schedule",
+                                    names, key="chip_squad", max_selections=15)
+        if len(chip_squad) == 15:
+            sq_df = df[df["web_name"].isin(chip_squad)]
+            if len(sq_df) == 15:
+                gains = squad_chip_gains(sq_df, df, fdr, cnt, start, horizon)
+                gtable = pd.DataFrame({k: v for k, v in gains.items()})
+                gtable.index.name = "GW"
+                st.markdown("**Expected chip gain per gameweek (points):**")
+                st.dataframe(gtable, use_container_width=True)
+
+                gws = list(gains["Bench Boost"].index)
+                total, assign = optimize_chip_schedule(gains, gws)
+                st.markdown(f"**Optimal season schedule (one chip per GW) — total value +{total:.2f} pts:**")
+                for chip in ["Wildcard", "Bench Boost", "Triple Captain", "Free Hit"]:
+                    val = assign.get(chip)
+                    if val:
+                        st.write(f"- **{chip}** → GW{val[0]} (expected +{val[1]:.2f} pts)")
+                    else:
+                        st.write(f"- **{chip}** → not worth using inside this window")
+                st.caption("Bench Boost = your bench's points that GW. Free Hit = gap between a perfect "
+                           "one-week team and your squad. Triple Captain = extra points from doubling your "
+                           "best captain (ownership-weighted). Wildcard = cumulative gap you can close "
+                           "from that GW onward.")
+            else:
+                st.warning("Could not match all 15 names to live players.")
+        else:
+            st.caption("Select exactly 15 players above to see your personalised chip schedule.")
     else:
         st.info("Fixture calendar unavailable; chip windows cannot be computed right now.")
 
