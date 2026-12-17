@@ -203,6 +203,7 @@ with tabs[2]:
     st.subheader("Captaincy recommendations")
     cap = df.copy()
     if {"predicted_floor", "predicted_ceiling"} <= set(cap.columns):
+        st.markdown("#### 🌍 Market scan (league-wide)")
         a, b, c, d = st.columns(4)
         with a:
             st.markdown("**🛡️ Safest (max floor)**")
@@ -235,6 +236,102 @@ with tabs[2]:
                 st.dataframe(t.round(2), hide_index=True, use_container_width=True)
     else:
         st.warning("Captaincy matrix needs floor/ceiling from the ML models.")
+
+    st.markdown("#### 🎒 Your squad's captaincy plan")
+    from chip_planner import project_matrix
+    cap_names = sorted(df["web_name"].unique().tolist())
+    c1, c2 = st.columns([3, 1])
+    with c1:
+        cap_squad = st.multiselect("Select your 15 players", cap_names,
+                                   key="cap_squad", max_selections=15)
+    with c2:
+        cap_horizon = st.slider("Horizon (GWs)", 1, 6, 3)
+
+    if len(cap_squad) == 15:
+        sq = df[df["web_name"].isin(cap_squad)]
+        if len(sq) == 15:
+            pa, pb, pc, pd_ = st.columns(4)
+            with pa:
+                st.markdown("**🛡️ Safest (your squad)**")
+                t = sq.nlargest(3, "predicted_floor")[["web_name", "position", "predicted_floor"]]
+                st.dataframe(t.round(2), hide_index=True, use_container_width=True)
+            with pb:
+                st.markdown("**🚀 Upside (your squad)**")
+                t = sq.nlargest(3, "predicted_ceiling")[["web_name", "position", "predicted_ceiling"]]
+                st.dataframe(t.round(2), hide_index=True, use_container_width=True)
+            with pc:
+                st.markdown("**💎 Differentials (your squad)**")
+                t = sq[(sq["selected_by_percent"] < 10) & (sq["predicted_ceiling"] > 5)] \
+                    .nlargest(3, "predicted_ceiling")
+                if not t.empty:
+                    st.dataframe(t[["web_name", "position", "predicted_ceiling",
+                                    "selected_by_percent"]].round(2),
+                                 hide_index=True, use_container_width=True)
+                else:
+                    st.write("No differentials owned.")
+            with pd_:
+                st.markdown("**⚖️ Value (your squad)**")
+                v = sq.copy()
+                v["cpm"] = v["predicted_ceiling"] / v["price_m"].replace(0, np.nan)
+                t = v.nlargest(3, "cpm")[["web_name", "price_m", "predicted_ceiling", "cpm"]]
+                st.dataframe(t.round(2), hide_index=True, use_container_width=True)
+
+            start = int(next_gw or 1)
+            try:
+                all_fx = get_fixtures_cached()
+                _, fdr_c, cnt_c = build_matrix(all_fx, teams, start, cap_horizon)
+                P = project_matrix(df, fdr_c, cnt_c, start, cap_horizon)
+                Psq = P.loc[sq.index]
+                gws = list(Psq.columns)
+                own = sq["selected_by_percent"].to_numpy(dtype=float)
+                lev = 1.0 - np.clip(own, 0, 100) / 100.0
+                cap_next = 2.0 * Psq.iloc[:, 0].to_numpy()
+                cap_tot = 2.0 * Psq.sum(axis=1).to_numpy()
+                dbl = (cnt_c.reindex(sq["team"]).fillna(0).to_numpy() >= 2).sum(axis=1)
+                score_next = cap_next * lev
+
+                tbl = pd.DataFrame({
+                    "Player": sq["web_name"].to_numpy(),
+                    "Pos": sq["position"].to_numpy(),
+                    "Team": sq["team"].to_numpy(),
+                    "Own%": own,
+                    f"GW{gws[0]} cap": cap_next,
+                    f"{cap_horizon}GW cap total": cap_tot,
+                    "DGWs": dbl,
+                    "Leverage": score_next,
+                }).sort_values("Leverage", ascending=False)
+
+                st.markdown(f"**Captain horizon (next {cap_horizon} GWs, doubles counted):**")
+                st.dataframe(tbl.round(2), hide_index=True, use_container_width=True)
+                st.caption("Leverage = next-GW captain points × (1 − ownership). "
+                           "High leverage = big rank swing if he delivers.")
+
+                cand = tbl[tbl[f"GW{gws[0]} cap"] > 0]
+                if not cand.empty:
+                    capt = cand.iloc[0]
+                    vice_pool = cand[cand["Team"] != capt["Team"]]
+                    if not vice_pool.empty:
+                        vice = vice_pool.iloc[0]
+                    elif len(cand) > 1:
+                        vice = cand.iloc[1]
+                    else:
+                        vice = None
+                    msg = f"🎯 Captain: **{capt['Player']}** ({capt['Team']}, {capt['Own%']:.1f}% owned)"
+                    if vice is not None:
+                        msg += f" · Vice: **{vice['Player']}** ({vice['Team']}) — different club to hedge blanks"
+                    st.success(msg)
+                    dgw_rows = tbl[tbl["DGWs"] > 0]
+                    if not dgw_rows.empty:
+                        st.info("🃏 Triple Captain candidates in your squad (doubles in window): "
+                                + ", ".join(dgw_rows["Player"].head(4).tolist()))
+                else:
+                    st.warning("No squad player has a fixture next GW — check the blank gameweek table.")
+            except Exception as e:
+                st.error(f"Captain horizon failed: {type(e).__name__}: {e}")
+        else:
+            st.warning("Could not match all 15 names to live players.")
+    else:
+        st.caption("Select exactly 15 players above to unlock personalised captaincy.")
 
 # ---------------- AVAILABILITY & NEWS ----------------
 with tabs[3]:
