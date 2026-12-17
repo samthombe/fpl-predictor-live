@@ -118,7 +118,7 @@ if df.empty:
     st.error("No players after cleaning. Open the API debug panel.")
     st.stop()
 # ---------- LINK YOUR FPL TEAM ----------
-from fpl_entry import fetch_entry_picks, entry_exists
+from fpl_entry import fetch_entry_picks, entry_exists, fetch_entry_history_latest
 
 with st.expander("🔗 Link your FPL team (auto-fill squad)", expanded=False):
     eid = st.number_input("FPL Entry ID", min_value=0, step=1,
@@ -146,7 +146,13 @@ with st.expander("🔗 Link your FPL team (auto-fill squad)", expanded=False):
                         done = fin
                     finished_ids = sorted(done["id"].dropna().astype(int).tolist(), reverse=True)[:5]
                     evs = [base] + [e for e in finished_ids if e != base]
-                    ev, picks, statuses = fetch_entry_picks(eid, evs)
+                    note = ""
+                    try:
+                        ev, picks, statuses = fetch_entry_picks(eid, evs)
+                    except Exception:
+                        ev, picks = fetch_entry_history_latest(eid)
+                        note = (f" (from GW{ev} history — pending transfers not included)"
+                                if ev != base else "")
                     names_loaded, capt, vice = [], None, None
                     for pk in picks:
                         nm = id2name.get(pk.get("element"))
@@ -163,13 +169,14 @@ with st.expander("🔗 Link your FPL team (auto-fill squad)", expanded=False):
                         st.session_state["fpl_captain"] = capt
                         st.session_state["fpl_vice"] = vice
                         label = (meta or {}).get("team_name") or "Your team"
-                        st.success(f"Loaded **{label}** — 15 players from GW{ev}. "
+                        st.success(f"Loaded **{label}** — 15 players from GW{ev}{note}. "
                                    f"Captain: {capt} · Vice: {vice}. "
                                    f"My Squad / Chip Planner / Captaincy tabs are pre-filled.")
                     else:
                         st.warning(f"Found {len(names_loaded)} players; expected 15.")
                 except Exception as e:
-                    st.error(f"Could not load picks: {type(e).__name__}: {e}")
+                    st.error(f"Could not load squad: {type(e).__name__}: {e}. "
+                             f"If this persists, select your 15 manually in the tabs below.")
         else:
             st.warning("Enter your Entry ID first.")
 

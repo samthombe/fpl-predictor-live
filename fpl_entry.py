@@ -8,10 +8,10 @@ HEADERS = {
 }
 ENTRY_URL = "https://fantasy.premierleague.com/api/entry/{eid}/"
 PICKS_URL = "https://fantasy.premierleague.com/api/entry/{eid}/picks/{event}/"
+HISTORY_URL = "https://fantasy.premierleague.com/api/entry/{eid}/history/"
 
 
 def entry_exists(entry_id):
-    """Returns (http_status, meta_dict_or_None)."""
     r = requests.get(ENTRY_URL.format(eid=int(entry_id)), headers=HEADERS, timeout=30)
     if r.status_code == 200:
         d = r.json()
@@ -26,7 +26,6 @@ def entry_exists(entry_id):
 
 
 def fetch_entry_picks(entry_id, events):
-    """Try events in order; return (event, picks, statuses) for the first that works."""
     statuses = []
     for ev in events:
         try:
@@ -41,3 +40,18 @@ def fetch_entry_picks(entry_id, events):
         except Exception as e:
             statuses.append(f"GW{ev}:ERR({type(e).__name__})")
     raise ValueError("No picks found. " + ", ".join(statuses))
+
+
+def fetch_entry_history_latest(entry_id):
+    """Fallback: latest finished-GW lineup from entry history."""
+    r = requests.get(HISTORY_URL.format(eid=int(entry_id)), headers=HEADERS, timeout=30)
+    if r.status_code != 200:
+        raise ValueError(f"history HTTP {r.status_code}")
+    d = r.json()
+    picks = d.get("picks") or []
+    if not picks:
+        raise ValueError("history has no picks")
+    rounds = [p.get("round") for p in picks if p.get("round")]
+    last = max(rounds)
+    sel = [p for p in picks if p.get("round") == last]
+    return int(last), sel
