@@ -118,42 +118,58 @@ if df.empty:
     st.error("No players after cleaning. Open the API debug panel.")
     st.stop()
 # ---------- LINK YOUR FPL TEAM ----------
-from fpl_entry import fetch_entry_picks, fetch_entry_meta
+from fpl_entry import fetch_entry_picks, entry_exists
 
 with st.expander("🔗 Link your FPL team (auto-fill squad)", expanded=False):
     eid = st.number_input("FPL Entry ID", min_value=0, step=1,
                           value=int(st.session_state.get("fpl_entry_id", 0)))
-    st.caption("Find it in your team URL: fantasy.premierleague.com/entry/**1234567**/events")
+    st.caption("Find it in your team page URL: fantasy.premierleague.com/entry/**1234567**/events "
+               "(NOT a league ID).")
     if st.button("Load my squad from FPL"):
         if eid and eid > 0:
-            try:
-                id2name = dict(zip(pd.to_numeric(players["id"], errors="coerce"),
-                                   players["web_name"]))
-                base = int(next_gw or 1)
-                evs = [e for e in [base, base - 1, base + 1] if e > 0]
-                ev, picks = fetch_entry_picks(eid, evs)
-                names_loaded, capt, vice = [], None, None
-                for pk in picks:
-                    nm = id2name.get(pk.get("element"))
-                    if nm:
-                        names_loaded.append(nm)
-                    if pk.get("is_captain"):
-                        capt = nm
-                    if pk.get("is_vice_captain"):
-                        vice = nm
-                if len(names_loaded) == 15:
-                    st.session_state["fpl_entry_id"] = int(eid)
-                    for k in ["my_squad", "chip_squad", "cap_squad"]:
-                        st.session_state[k] = sorted(names_loaded)
-                    st.session_state["fpl_captain"] = capt
-                    st.session_state["fpl_vice"] = vice
-                    st.success(f"Loaded 15 players from GW{ev}. "
-                               f"Captain: {capt} · Vice: {vice}. "
-                               f"My Squad / Chip Planner / Captaincy tabs are pre-filled.")
-                else:
-                    st.warning(f"Found {len(names_loaded)} players; expected 15.")
-            except Exception as e:
-                st.error(f"Could not load entry: {type(e).__name__}: {e}")
+            status, meta = entry_exists(eid)
+            if status == 404:
+                st.error("Entry ID not found. Use the number from your TEAM page URL "
+                         "(/entry/ID/) — league IDs and player IDs will not work.")
+            elif status != 200:
+                st.error(f"FPL returned HTTP {status} for this entry. Try again later.")
+            else:
+                try:
+                    id2name = dict(zip(pd.to_numeric(players["id"], errors="coerce"),
+                                       players["web_name"]))
+                    base = int(next_gw or 1)
+                    fin = events.copy()
+                    fin["id"] = pd.to_numeric(fin["id"], errors="coerce")
+                    if "finished" in fin.columns:
+                        done = fin[fin["finished"].astype(str).str.lower().isin(["true", "1"])]
+                    else:
+                        done = fin
+                    finished_ids = sorted(done["id"].dropna().astype(int).tolist(), reverse=True)[:5]
+                    evs = [base] + [e for e in finished_ids if e != base]
+                    ev, picks, statuses = fetch_entry_picks(eid, evs)
+                    names_loaded, capt, vice = [], None, None
+                    for pk in picks:
+                        nm = id2name.get(pk.get("element"))
+                        if nm:
+                            names_loaded.append(nm)
+                        if pk.get("is_captain"):
+                            capt = nm
+                        if pk.get("is_vice_captain"):
+                            vice = nm
+                    if len(names_loaded) == 15:
+                        st.session_state["fpl_entry_id"] = int(eid)
+                        for k in ["my_squad", "chip_squad", "cap_squad"]:
+                            st.session_state[k] = sorted(names_loaded)
+                        st.session_state["fpl_captain"] = capt
+                        st.session_state["fpl_vice"] = vice
+                        label = (meta or {}).get("team_name") or "Your team"
+                        st.success(f"Loaded **{label}** — 15 players from GW{ev}. "
+                                   f"Captain: {capt} · Vice: {vice}. "
+                                   f"My Squad / Chip Planner / Captaincy tabs are pre-filled.")
+                    else:
+                        st.warning(f"Found {len(names_loaded)} players; expected 15.")
+                except Exception as e:
+                    st.error(f"Could not load picks: {type(e).__name__}: {e}")
         else:
             st.warning("Enter your Entry ID first.")
 
