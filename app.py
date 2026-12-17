@@ -117,35 +117,86 @@ with st.expander("🔎 API debug"):
 if df.empty:
     st.error("No players after cleaning. Open the API debug panel.")
     st.stop()
-# ---------- LINK YOUR FPL TEAM ----------
+# ---------- SQUAD LINK ----------
 from fpl_entry import (fetch_entry_picks, entry_exists, fetch_entry_history_latest,
-                       parse_squad_text, find_entry_in_league)
+                       parse_squad_text, find_entry_in_league, BOOKMARKLET)
+import json as _sjson
+
+BOARD_CSS = """
+<style>
+.pitchboard{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:6px 0 12px;
+  background:repeating-linear-gradient(90deg,rgba(0,229,160,.05) 0 46px,transparent 46px 92px),
+  linear-gradient(180deg,rgba(0,229,160,.10),rgba(11,18,32,.9));}
+.prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;}
+.prow .pl{width:44px;color:#8FA2BC;font-size:.72rem;font-weight:800;letter-spacing:1px;}
+.pchip{display:inline-flex;flex-direction:column;padding:5px 10px;border-radius:10px;
+  font-weight:700;font-size:.82rem;color:#E8EEF7;border:1px solid var(--line);background:#121A2B;}
+.pchip i{font-style:normal;font-size:.68rem;color:#8FA2BC;font-weight:600;}
+.pchip.gk{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.12);}
+.pchip.def{border-color:rgba(56,189,248,.6);background:rgba(56,189,248,.12);}
+.pchip.mid{border-color:rgba(124,255,79,.6);background:rgba(124,255,79,.10);}
+.pchip.fwd{border-color:rgba(244,114,182,.6);background:rgba(244,114,182,.12);}
+</style>
+"""
+st.markdown(BOARD_CSS, unsafe_allow_html=True)
 
 
-def _apply_squad(names, capt=None, vice=None, label="Your team", ev=None, note=""):
+def _squad_rows(names):
+    if not names:
+        return pd.DataFrame()
+    return df[df["web_name"].isin(names)].copy()
+
+
+def _render_board():
+    names = st.session_state.get("my_squad_names") or []
+    if len(names) != 15:
+        st.caption("No squad linked yet — import below and your pitch board appears here.")
+        return
+    rows = _squad_rows(names)
+    capt = st.session_state.get("fpl_captain")
+    vice = st.session_state.get("fpl_vice")
+    label = st.session_state.get("squad_label") or "Your squad"
+    parts = [f"<div class='pitchboard'><b style='color:#7CFF4F'>{html.escape(str(label))}</b>"]
+    for pos, cls in [("GK", "gk"), ("DEF", "def"), ("MID", "mid"), ("FWD", "fwd")]:
+        sub = rows[rows["position"] == pos]
+        chips = []
+        for _, r in sub.iterrows():
+            badge = " Ⓒ" if r["web_name"] == capt else (" Ⓥ" if r["web_name"] == vice else "")
+            chips.append(
+                f"<span class='pchip {cls}'>{html.escape(str(r['web_name']))}{badge}"
+                f"<i>{html.escape(str(r['team']))} · £{float(r['price_m']):.1f}</i></span>")
+        parts.append(f"<div class='prow'><span class='pl'>{pos}</span>{''.join(chips)}</div>")
+    parts.append("</div>")
+    st.markdown("".join(parts), unsafe_allow_html=True)
+
+
+def _apply_squad(names, capt=None, vice=None, label="Your squad", source="paste"):
+    prev = st.session_state.get("my_squad_names")
+    if prev:
+        st.session_state["squad_undo"] = prev
+    st.session_state["my_squad_names"] = sorted(names)
     for k in ["my_squad", "chip_squad", "cap_squad"]:
         st.session_state[k] = sorted(names)
     st.session_state["fpl_captain"] = capt
     st.session_state["fpl_vice"] = vice
-    st.success(f"Loaded **{label}** — 15 players"
-               + (f" from GW{ev}{note}" if ev else "")
-               + f". Captain: {capt or '—'} · Vice: {vice or '—'}. "
-                 f"My Squad / Chip Planner / Captaincy tabs are pre-filled.")
+    st.session_state["squad_label"] = label
+    st.session_state["squad_source"] = source
+    st.success(f"Linked **{label}** — 15 players via {source}. "
+               f"Captain: {capt or '—'} · Vice: {vice or '—'}. All personalised tabs updated.")
 
 
 def _load_squad(eid):
     status, meta = entry_exists(eid)
     if status == 404:
-        st.error("Entry ID not found in the CURRENT season. FPL entry IDs reset every season — "
-                 "use this season's ID (league resolver below) or paste your names.")
+        st.error("Entry ID not found in the CURRENT season (IDs reset each season). "
+                 "Use the bookmarklet or league lookup below.")
         return
     if status != 200:
         st.error(f"FPL returned HTTP {status} for this entry. Try again later.")
         return
-    label = (meta or {}).get("team_name") or "Your team"
+    label = (meta or {}).get("team_name") or "Your squad"
     manager = (meta or {}).get("manager") or "?"
-    st.info(f"Entry {eid} in the current season = **{label}** ({manager}). "
-            f"If that isn't your team, the ID is from an old season — find your current one below.")
+    st.info(f"Entry {eid} this season = **{label}** ({manager}).")
     try:
         id2name = dict(zip(pd.to_numeric(players["id"], errors="coerce"), players["web_name"]))
         base = int(next_gw or 1)
@@ -157,12 +208,10 @@ def _load_squad(eid):
             done = fin
         finished_ids = sorted(done["id"].dropna().astype(int).tolist(), reverse=True)[:5]
         evs = [base] + [e for e in finished_ids if e != base]
-        note = ""
         try:
             ev, picks, statuses = fetch_entry_picks(eid, evs)
         except Exception:
             ev, picks = fetch_entry_history_latest(eid)
-            note = " (history lineup — pending transfers not included)" if ev != base else ""
         names_loaded, capt, vice = [], None, None
         for pk in picks:
             nm = id2name.get(pk.get("element"))
@@ -174,64 +223,126 @@ def _load_squad(eid):
                 vice = nm
         if len(names_loaded) == 15:
             st.session_state["fpl_entry_id"] = int(eid)
-            _apply_squad(names_loaded, capt, vice, label, ev, note)
+            _apply_squad(names_loaded, capt, vice, label, f"entry {eid} (GW{ev})")
         else:
-            st.warning(f"Found {len(names_loaded)} players; expected 15. Paste your names below.")
-    except Exception as e:
-        st.error(f"FPL isn't exposing lineups for this entry ({type(e).__name__}). "
-                 f"Paste your 15 names below — one paste fills every tab.")
+            st.warning(f"Found {len(names_loaded)} players; expected 15. Use the bookmarklet below.")
+    except Exception:
+        st.error("FPL masks lineups for this entry from our server. "
+                 "Use the **bookmarklet** (runs in your logged-in browser) or paste names below.")
 
 
-with st.expander("🔗 Link your FPL team (auto-fill squad)", expanded=False):
-    eid = st.number_input("FPL Entry ID (current season)", min_value=0, step=1,
-                          value=int(st.session_state.get("fpl_entry_id", 0)))
-    if st.button("Load my squad from FPL"):
-        if eid and eid > 0:
-            _load_squad(eid)
-        else:
-            st.warning("Enter your Entry ID first.")
+with st.expander("🔗 Squad Link — import your real team",
+                 expanded=not st.session_state.get("my_squad_names")):
+    _render_board()
+    mode = st.radio("Import method", ["Paste names", "Bookmarklet", "Entry ID",
+                                      "League lookup", "Saved file"],
+                    horizontal=True, key="squad_mode")
 
-    st.markdown("**Don't know your current ID? Find it via any league you're in:**")
-    l1, l2 = st.columns([1, 2])
-    with l1:
-        lid = st.number_input("Classic League ID", min_value=0, step=1, value=0,
-                              help="From your league page URL: /leagues/ID/")
-    with l2:
-        lq = st.text_input("Your team name or manager name", "")
-    if st.button("Find my current entry ID"):
-        if lid and lid > 0 and lq.strip():
-            hits = find_entry_in_league(lid, lq)
-            if not hits:
-                st.warning("No matching entry in that league. Check spelling or try another league.")
-            elif len(hits) == 1:
-                h = hits[0]
-                st.session_state["fpl_entry_id"] = int(h["entry"])
-                st.success(f"Found: {h['entry_name']} ({h['player_name']}) → entry {h['entry']}")
-                _load_squad(int(h["entry"]))
+    if mode == "Paste names":
+        raw = st.text_area("Player names — comma, newline or semicolon separated "
+                           "(web names, full names or surnames all work)", height=100,
+                           placeholder="Raya, Saliba, Gabriel, Salah, Mbeumo, Haaland, ...")
+        if st.button("Preview match"):
+            matched, missing = parse_squad_text(raw, df)
+            st.session_state["paste_preview"] = (matched, missing)
+        if st.session_state.get("paste_preview"):
+            matched, missing = st.session_state["paste_preview"]
+            prev_rows = _squad_rows(matched)
+            if not prev_rows.empty:
+                st.dataframe(prev_rows[["web_name", "position", "team", "price_m"]]
+                             .round(2), hide_index=True, use_container_width=True)
+            if missing:
+                st.warning(f"Unmatched: {', '.join(missing)}")
+            if len(matched) == 15 and st.button("Apply this squad", type="primary"):
+                _apply_squad(matched, label="Pasted squad", source="paste")
+                st.session_state["paste_preview"] = None
+
+    elif mode == "Bookmarklet":
+        st.markdown("**One click, from your logged-in FPL tab:**")
+        st.caption("1) Copy the code below. 2) Create a browser bookmark named 'Copy FPL Squad' "
+                   "and paste it as the URL. 3) Open fantasy.premierleague.com (logged in), "
+                   "click the bookmark, enter your entry ID. 4) Your 15 names land on the "
+                   "clipboard — paste them in 'Paste names' mode.")
+        st.code(BOOKMARKLET, language="javascript")
+
+    elif mode == "Entry ID":
+        eid = st.number_input("FPL Entry ID (current season)", min_value=0, step=1,
+                              value=int(st.session_state.get("fpl_entry_id", 0)))
+        if st.button("Load my squad from FPL"):
+            if eid and eid > 0:
+                _load_squad(eid)
             else:
-                st.session_state["league_hits"] = hits
-        else:
-            st.warning("Enter a league ID and your team/manager name.")
-    if st.session_state.get("league_hits"):
-        opts = [f"{h['entry_name']} ({h['player_name']}) — {h['entry']}"
-                for h in st.session_state["league_hits"]]
-        pick = st.selectbox("Multiple matches — pick yours", opts)
-        if st.button("Load selected entry"):
-            h = st.session_state["league_hits"][opts.index(pick)]
-            st.session_state["fpl_entry_id"] = int(h["entry"])
-            st.session_state["league_hits"] = None
-            _load_squad(int(h["entry"]))
+                st.warning("Enter your Entry ID first.")
 
-    st.markdown("**Or paste your squad — one paste fills all tabs:**")
-    raw = st.text_area("Player names, comma or newline separated", height=90,
-                       placeholder="Raya, Saliba, Gabriel, Salah, Mbeumo, Haaland, ...")
-    if st.button("Use pasted names"):
-        matched, missing = parse_squad_text(raw, df)
-        if len(matched) == 15:
-            _apply_squad(matched)
-        else:
-            st.warning(f"Matched {len(matched)}/15. Unmatched: {', '.join(missing) or 'none'}. "
-                       f"Use exact FPL web names (e.g. 'B.Fernandes', 'van de Ven').")
+    elif mode == "League lookup":
+        l1, l2 = st.columns([1, 2])
+        with l1:
+            lid = st.number_input("Classic League ID", min_value=0, step=1, value=0,
+                                  help="From your league page URL: /leagues/ID/")
+        with l2:
+            lq = st.text_input("Your team name or manager name", "")
+        if st.button("Find my current entry ID"):
+            if lid and lid > 0 and lq.strip():
+                hits = find_entry_in_league(lid, lq)
+                if not hits:
+                    st.warning("No matching entry in that league. Check spelling or try another league.")
+                elif len(hits) == 1:
+                    h = hits[0]
+                    st.session_state["fpl_entry_id"] = int(h["entry"])
+                    st.success(f"Found: {h['entry_name']} ({h['player_name']}) → entry {h['entry']}")
+                    _load_squad(int(h["entry"]))
+                else:
+                    st.session_state["league_hits"] = hits
+            else:
+                st.warning("Enter a league ID and your team/manager name.")
+        if st.session_state.get("league_hits"):
+            opts = [f"{h['entry_name']} ({h['player_name']}) — {h['entry']}"
+                    for h in st.session_state["league_hits"]]
+            pick = st.selectbox("Multiple matches — pick yours", opts)
+            if st.button("Load selected entry"):
+                h = st.session_state["league_hits"][opts.index(pick)]
+                st.session_state["fpl_entry_id"] = int(h["entry"])
+                st.session_state["league_hits"] = None
+                _load_squad(int(h["entry"]))
+
+    else:
+        up = st.file_uploader("Load a saved squad file (.json)", type=["json"])
+        if up is not None and st.button("Load saved squad"):
+            try:
+                payload = _sjson.loads(up.read().decode("utf-8"))
+                names = [n for n in payload.get("names", []) if n in set(df["web_name"])]
+                if len(names) == 15:
+                    _apply_squad(names, payload.get("captain"), payload.get("vice"),
+                                 payload.get("label", "Saved squad"), "saved file")
+                else:
+                    st.warning(f"File matched {len(names)}/15 live players.")
+            except Exception as e:
+                st.error(f"Could not read file: {e}")
+
+    if st.session_state.get("my_squad_names"):
+        b1, b2, b3 = st.columns(3)
+        with b1:
+            st.download_button("Save squad file",
+                               _sjson.dumps({"names": st.session_state["my_squad_names"],
+                                             "captain": st.session_state.get("fpl_captain"),
+                                             "vice": st.session_state.get("fpl_vice"),
+                                             "label": st.session_state.get("squad_label")},
+                                            indent=2).encode(),
+                               "my_fpl_squad.json", "application/json")
+        with b2:
+            if st.session_state.get("squad_undo") and st.button("Undo last import"):
+                prev = st.session_state["squad_undo"]
+                st.session_state["my_squad_names"] = prev
+                for k in ["my_squad", "chip_squad", "cap_squad"]:
+                    st.session_state[k] = prev
+                st.session_state["squad_undo"] = None
+                st.info("Reverted to previous squad.")
+        with b3:
+            if st.button("Clear linked squad"):
+                st.session_state["my_squad_names"] = []
+                for k in ["my_squad", "chip_squad", "cap_squad"]:
+                    st.session_state[k] = []
+                st.info("Squad cleared.")
 
 tabs = st.tabs(["🔥 Projections", "🧠 Squad Builder", "🎯 Captaincy",
                 "🚑 Availability & News", "🃏 Chip Planner", "⚖️ Transfer Lab",

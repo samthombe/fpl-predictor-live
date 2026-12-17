@@ -1,4 +1,4 @@
-# fpl_entry.py -- FPL ENTRY API + LEAGUE RESOLVER + PASTE-IMPORT
+# fpl_entry.py -- FPL ENTRY API + LEAGUE RESOLVER + ALIAS-AWARE PASTE + BOOKMARKLET
 import re
 import requests
 
@@ -11,6 +11,26 @@ ENTRY_URL = "https://fantasy.premierleague.com/api/entry/{eid}/"
 PICKS_URL = "https://fantasy.premierleague.com/api/entry/{eid}/picks/{event}/"
 HISTORY_URL = "https://fantasy.premierleague.com/api/entry/{eid}/history/"
 LEAGUE_URL = "https://fantasy.premierleague.com/api/leagues-classic/{lid}/standings/?page_standings={page}"
+
+BOOKMARKLET = (
+    "javascript:(async()=>{try{"
+    "const e=prompt('Your FPL Entry ID (number in your team URL):');if(!e)return;"
+    "const b=await(await fetch('/api/bootstrap-static/')).json();"
+    "const map={};b.elements.forEach(p=>map[p.id]=p.web_name);"
+    "const nx=b.events.find(x=>x.is_next)||b.events.filter(x=>!x.finished).pop()||b.events[b.events.length-1];"
+    "let picks=null;"
+    "for(const g of [nx.id,nx.id-1,nx.id+1]){"
+    "const r=await fetch('/api/entry/'+e+'/picks/'+g+'/');"
+    "if(r.ok){const d=await r.json();if(d.picks&&d.picks.length){picks=d.picks;break;}}}"
+    "if(!picks){const h=await(await fetch('/api/entry/'+e+'/history/')).json();"
+    "const rs=h.picks||[];if(rs.length){const last=Math.max(...rs.map(p=>p.round));"
+    "picks=rs.filter(p=>p.round===last);}}"
+    "if(!picks||!picks.length){alert('No lineup found for this entry.');return;}"
+    "const names=picks.map(p=>map[p.element]).filter(Boolean);"
+    "await navigator.clipboard.writeText(names.join(', '));"
+    "alert('Copied '+names.length+' players. Paste into FPL Edge Squad Link.');}"
+    "catch(err){alert('Error: '+err.message);}})();"
+)
 
 
 def entry_exists(entry_id):
@@ -94,14 +114,31 @@ def find_entry_in_league(league_id, query, pages=5):
 
 
 def parse_squad_text(raw, players_df):
+    """Match pasted names via web_name, full name, or surname aliases."""
     tokens = [t.strip() for t in re.split(r"[,\n;]+", raw or "") if t.strip()]
     names = players_df["web_name"].astype(str).tolist()
+    alias = {}
+    for n in names:
+        alias[n.lower()] = n
+    if {"first_name", "second_name"} <= set(players_df.columns):
+        for _, r in players_df.iterrows():
+            wn = str(r["web_name"])
+            fn = str(r.get("first_name") or "").strip().lower()
+            sn = str(r.get("second_name") or "").strip().lower()
+            if sn:
+                alias.setdefault(sn, wn)
+            if fn and sn:
+                alias.setdefault(f"{fn} {sn}", wn)
+                alias.setdefault(f"{fn}{sn}", wn)
     lower = {n.lower(): n for n in names}
     matched, missing = [], []
     for t in tokens:
         tl = t.lower()
         if tl in lower:
             matched.append(lower[tl])
+            continue
+        if tl in alias:
+            matched.append(alias[tl])
             continue
         hits = [n for n in names if tl in n.lower() or n.lower() in tl]
         if len(hits) == 1:
