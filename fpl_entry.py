@@ -1,4 +1,4 @@
-# fpl_entry.py -- FPL ENTRY API + LEAGUE RESOLVER + ALIAS-AWARE PASTE + BOOKMARKLET
+# fpl_entry.py -- FPL ENTRY API: picks (lineups) + history (chips/value/bank) + resolver + paste
 import re
 import requests
 
@@ -8,9 +8,18 @@ HEADERS = {
     "Referer": "https://fantasy.premierleague.com/",
 }
 ENTRY_URL = "https://fantasy.premierleague.com/api/entry/{eid}/"
-PICKS_URL = "https://fantasy.premierleague.com/api/entry/{eid}/picks/{event}/"
+PICKS_URL = "https://fantasy.premierleague.com/api/entry/{eid}/event/{event}/picks/"
+PICKS_URL_LEGACY = "https://fantasy.premierleague.com/api/entry/{eid}/picks/{event}/"
 HISTORY_URL = "https://fantasy.premierleague.com/api/entry/{eid}/history/"
 LEAGUE_URL = "https://fantasy.premierleague.com/api/leagues-classic/{lid}/standings/?page_standings={page}"
+
+CHIP_LABEL = {
+    "wildcard": "Wildcard",
+    "freehit": "Free Hit",
+    "bboost": "Bench Boost",
+    "3xc": "Triple Captain",
+}
+ALL_CHIPS = ["Wildcard", "Free Hit", "Bench Boost", "Triple Captain"]
 
 BOOKMARKLET = (
     "javascript:(async()=>{try{"
@@ -20,11 +29,8 @@ BOOKMARKLET = (
     "const nx=b.events.find(x=>x.is_next)||b.events.filter(x=>!x.finished).pop()||b.events[b.events.length-1];"
     "let picks=null;"
     "for(const g of [nx.id,nx.id-1,nx.id+1]){"
-    "const r=await fetch('/api/entry/'+e+'/picks/'+g+'/');"
+    "const r=await fetch('/api/entry/'+e+'/event/'+g+'/picks/');"
     "if(r.ok){const d=await r.json();if(d.picks&&d.picks.length){picks=d.picks;break;}}}"
-    "if(!picks){const h=await(await fetch('/api/entry/'+e+'/history/')).json();"
-    "const rs=h.picks||[];if(rs.length){const last=Math.max(...rs.map(p=>p.round));"
-    "picks=rs.filter(p=>p.round===last);}}"
     "if(!picks||!picks.length){alert('No lineup found for this entry.');return;}"
     "const names=picks.map(p=>map[p.element]).filter(Boolean);"
     "await navigator.clipboard.writeText(names.join(', '));"
@@ -43,39 +49,61 @@ def entry_exists(entry_id):
             "team_name": d.get("name"),
             "manager": f"{first} {last}".strip(),
             "total_points": d.get("summary_overall_points"),
+            "value": (d.get("last_deadline_value") or 0) / 10.0,
+            "bank": (d.get("last_deadline_bank") or 0) / 10.0,
         }
     return r.status_code, None
 
 
 def fetch_entry_picks(entry_id, events):
+    """Lineups ONLY come from the picks endpoint (official path, legacy fallback)."""
     statuses = []
     for ev in events:
-        try:
-            r = requests.get(PICKS_URL.format(eid=int(entry_id), event=int(ev)),
-                             headers=HEADERS, timeout=30)
-            statuses.append(f"GW{ev}:{r.status_code}")
-            if r.status_code == 200:
-                d = r.json()
-                picks = d.get("picks") or []
-                if picks:
-                    return int(ev), picks, statuses
-        except Exception as e:
-            statuses.append(f"GW{ev}:ERR({type(e).__name__})")
+        for label, url in (("std", PICKS_URL), ("legacy", PICKS_URL_LEGACY)):
+            try:
+                r = requests.get(url.format(eid=int(entry_id), event=int(ev)),
+                                 headers=HEADERS, timeout=30)
+                statuses.append(f"GW{ev}/{label}:{r.status_code}")
+                if r.status_code == 200:
+                    d = r.json()
+                    picks = d.get("picks") or []
+                    if picks:
+                        return int(ev), picks, statuses
+            except Exception as e:
+                statuses.append(f"GW{ev}/{label}:ERR({type(e).__name__})")
     raise ValueError("No picks found. " + ", ".join(statuses))
 
 
-def fetch_entry_history_latest(entry_id):
+def fetch_entry_history(entry_id):
+    """History = chips used + per-GW summaries + seasons. NOT lineups."""
     r = requests.get(HISTORY_URL.format(eid=int(entry_id)), headers=HEADERS, timeout=30)
     if r.status_code != 200:
         raise ValueError(f"history HTTP {r.status_code}")
     d = r.json()
-    picks = d.get("picks") or []
-    if not picks:
-        raise ValueError("history has no picks")
-    rounds = [p.get("round") for p in picks if p.get("round")]
-    last = max(rounds)
-    sel = [p for p in picks if p.get("round") == last]
-    return int(last), sel
+    chips = [CHIP_LABEL.get(c.get("name"), c.get("name")) for c in (d.get("chips") or [])]
+    return {
+        "chips_used": [c for c in chips if c],
+        "gameweeks": d.get("history") or [],
+        "seasons": d.get("seasons") or [],
+    }
+
+
+def fetch_entry_context(entry_id):
+    status, meta = entry_exists(entry_id)
+    if status != 200:
+        return {"status": status, "meta": None, "chips_used": [], "value": None, "bank": None}
+    chips = []
+    try:
+        chips = fetch_entry_history(entry_id).get("chips_used", [])
+    except Exception:
+        chips = []
+    return {
+        "status": 200,
+        "meta": meta,
+        "chips_used": chips,
+        "value": (meta or {}).get("value"),
+        "bank": (meta or {}).get("bank"),
+    }
 
 
 def league_standings(league_id, pages=5):
@@ -114,7 +142,6 @@ def find_entry_in_league(league_id, query, pages=5):
 
 
 def parse_squad_text(raw, players_df):
-    """Match pasted names via web_name, full name, or surname aliases."""
     tokens = [t.strip() for t in re.split(r"[,\n;]+", raw or "") if t.strip()]
     names = players_df["web_name"].astype(str).tolist()
     alias = {}

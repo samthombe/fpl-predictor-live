@@ -1,4 +1,4 @@
-# app.py -- FPL EDGE: PROJECTIONS + SQUAD + CAPTAINCY + NEWS + CHIPS + TRANSFER LAB
+# app.py -- FPL EDGE: SQUAD LINK + PROJECTIONS + SQUAD + CAPTAINCY + NEWS + CHIPS + TRANSFERS + MY SQUAD
 import html
 import json as _json
 from pathlib import Path as _Path
@@ -10,8 +10,12 @@ from data_loader import load_clean_data
 from predictor import project_players, LAST_DEBUG
 from optimizer import optimize_squad, pick_starting_xi
 from news_parser import availability_report
-from chip_planner import get_all_fixtures, build_matrix, windows, swing, recommendations
-from transfer_simulator import analyze_transfer, CAPTAIN_NONE, CAPTAIN_IN, CAPTAIN_SWAP
+from chip_planner import (get_all_fixtures, build_matrix, windows, swing, recommendations,
+                          project_matrix, squad_chip_gains, optimize_chip_schedule)
+from transfer_simulator import (analyze_transfer, CAPTAIN_NONE, CAPTAIN_IN, CAPTAIN_SWAP,
+                                find_best_transfers)
+from fpl_entry import (fetch_entry_picks, fetch_entry_context, parse_squad_text,
+                       find_entry_in_league, BOOKMARKLET, ALL_CHIPS)
 
 st.set_page_config(page_title="FPL Edge", page_icon="🏆", layout="wide")
 
@@ -67,6 +71,18 @@ CSS = """
 .chip-card .val{font-size:1.35rem;font-weight:800;color:#7CFF4F;}
 .chip-card .why{color:#B9C6DA;font-size:.85rem;margin-top:6px;line-height:1.45;}
 .chip-card .tg{color:#8FA2BC;font-size:.78rem;margin-top:8px;}
+.pitchboard{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:6px 0 12px;
+  background:repeating-linear-gradient(90deg,rgba(0,229,160,.05) 0 46px,transparent 46px 92px),
+  linear-gradient(180deg,rgba(0,229,160,.10),rgba(11,18,32,.9));}
+.prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;}
+.prow .pl{width:44px;color:#8FA2BC;font-size:.72rem;font-weight:800;letter-spacing:1px;}
+.pchip{display:inline-flex;flex-direction:column;padding:5px 10px;border-radius:10px;
+  font-weight:700;font-size:.82rem;color:#E8EEF7;border:1px solid var(--line);background:#121A2B;}
+.pchip i{font-style:normal;font-size:.68rem;color:#8FA2BC;font-weight:600;}
+.pchip.gk{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.12);}
+.pchip.def{border-color:rgba(56,189,248,.6);background:rgba(56,189,248,.12);}
+.pchip.mid{border-color:rgba(124,255,79,.6);background:rgba(124,255,79,.10);}
+.pchip.fwd{border-color:rgba(244,114,182,.6);background:rgba(244,114,182,.12);}
 *::-webkit-scrollbar{width:10px;height:10px;}
 *::-webkit-scrollbar-track{background:#0D1526;border-radius:8px;}
 *::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#00E5A0,#38BDF8);border-radius:8px;
@@ -117,30 +133,9 @@ with st.expander("🔎 API debug"):
 if df.empty:
     st.error("No players after cleaning. Open the API debug panel.")
     st.stop()
+
+
 # ---------- SQUAD LINK ----------
-from fpl_entry import (fetch_entry_picks, entry_exists, fetch_entry_history_latest,
-                       parse_squad_text, find_entry_in_league, BOOKMARKLET)
-import json as _sjson
-
-BOARD_CSS = """
-<style>
-.pitchboard{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:6px 0 12px;
-  background:repeating-linear-gradient(90deg,rgba(0,229,160,.05) 0 46px,transparent 46px 92px),
-  linear-gradient(180deg,rgba(0,229,160,.10),rgba(11,18,32,.9));}
-.prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;}
-.prow .pl{width:44px;color:#8FA2BC;font-size:.72rem;font-weight:800;letter-spacing:1px;}
-.pchip{display:inline-flex;flex-direction:column;padding:5px 10px;border-radius:10px;
-  font-weight:700;font-size:.82rem;color:#E8EEF7;border:1px solid var(--line);background:#121A2B;}
-.pchip i{font-style:normal;font-size:.68rem;color:#8FA2BC;font-weight:600;}
-.pchip.gk{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.12);}
-.pchip.def{border-color:rgba(56,189,248,.6);background:rgba(56,189,248,.12);}
-.pchip.mid{border-color:rgba(124,255,79,.6);background:rgba(124,255,79,.10);}
-.pchip.fwd{border-color:rgba(244,114,182,.6);background:rgba(244,114,182,.12);}
-</style>
-"""
-st.markdown(BOARD_CSS, unsafe_allow_html=True)
-
-
 def _squad_rows(names):
     if not names:
         return pd.DataFrame()
@@ -168,6 +163,19 @@ def _render_board():
         parts.append(f"<div class='prow'><span class='pl'>{pos}</span>{''.join(chips)}</div>")
     parts.append("</div>")
     st.markdown("".join(parts), unsafe_allow_html=True)
+    used = st.session_state.get("chips_used") or []
+    left = [c for c in ALL_CHIPS if c not in used]
+    val = st.session_state.get("squad_value")
+    bank = st.session_state.get("squad_bank")
+    extra = []
+    if used:
+        extra.append("Chips used: " + ", ".join(used))
+    extra.append("Chips left: " + (", ".join(left) or "none"))
+    if val is not None:
+        extra.append(f"Team value £{val:.1f}m")
+    if bank is not None:
+        extra.append(f"Bank £{bank:.1f}m")
+    st.caption(" · ".join(extra))
 
 
 def _apply_squad(names, capt=None, vice=None, label="Your squad", source="paste"):
@@ -186,17 +194,19 @@ def _apply_squad(names, capt=None, vice=None, label="Your squad", source="paste"
 
 
 def _load_squad(eid):
-    status, meta = entry_exists(eid)
-    if status == 404:
+    ctx = fetch_entry_context(eid)
+    if ctx["status"] == 404:
         st.error("Entry ID not found in the CURRENT season (IDs reset each season). "
                  "Use the bookmarklet or league lookup below.")
         return
-    if status != 200:
-        st.error(f"FPL returned HTTP {status} for this entry. Try again later.")
+    if ctx["status"] != 200:
+        st.error(f"FPL returned HTTP {ctx['status']} for this entry. Try again later.")
         return
-    label = (meta or {}).get("team_name") or "Your squad"
-    manager = (meta or {}).get("manager") or "?"
-    st.info(f"Entry {eid} this season = **{label}** ({manager}).")
+    meta = ctx["meta"] or {}
+    label = meta.get("team_name") or "Your squad"
+    st.info(f"Entry {eid} this season = **{label}** ({meta.get('manager') or '?'}) · "
+            f"value £{ctx['value']:.1f}m · bank £{ctx['bank']:.1f}m · "
+            f"chips used: {', '.join(ctx['chips_used']) or 'none'}")
     try:
         id2name = dict(zip(pd.to_numeric(players["id"], errors="coerce"), players["web_name"]))
         base = int(next_gw or 1)
@@ -208,10 +218,7 @@ def _load_squad(eid):
             done = fin
         finished_ids = sorted(done["id"].dropna().astype(int).tolist(), reverse=True)[:5]
         evs = [base] + [e for e in finished_ids if e != base]
-        try:
-            ev, picks, statuses = fetch_entry_picks(eid, evs)
-        except Exception:
-            ev, picks = fetch_entry_history_latest(eid)
+        ev, picks, statuses = fetch_entry_picks(eid, evs)
         names_loaded, capt, vice = [], None, None
         for pk in picks:
             nm = id2name.get(pk.get("element"))
@@ -223,12 +230,15 @@ def _load_squad(eid):
                 vice = nm
         if len(names_loaded) == 15:
             st.session_state["fpl_entry_id"] = int(eid)
+            st.session_state["chips_used"] = ctx["chips_used"]
+            st.session_state["squad_value"] = ctx["value"]
+            st.session_state["squad_bank"] = ctx["bank"]
             _apply_squad(names_loaded, capt, vice, label, f"entry {eid} (GW{ev})")
         else:
             st.warning(f"Found {len(names_loaded)} players; expected 15. Use the bookmarklet below.")
-    except Exception:
-        st.error("FPL masks lineups for this entry from our server. "
-                 "Use the **bookmarklet** (runs in your logged-in browser) or paste names below.")
+    except Exception as e:
+        st.error(f"Picks endpoint returned no lineup ({e}). "
+                 f"Use the bookmarklet (logged-in browser) or paste names below.")
 
 
 with st.expander("🔗 Squad Link — import your real team",
@@ -309,7 +319,7 @@ with st.expander("🔗 Squad Link — import your real team",
         up = st.file_uploader("Load a saved squad file (.json)", type=["json"])
         if up is not None and st.button("Load saved squad"):
             try:
-                payload = _sjson.loads(up.read().decode("utf-8"))
+                payload = _json.loads(up.read().decode("utf-8"))
                 names = [n for n in payload.get("names", []) if n in set(df["web_name"])]
                 if len(names) == 15:
                     _apply_squad(names, payload.get("captain"), payload.get("vice"),
@@ -323,11 +333,11 @@ with st.expander("🔗 Squad Link — import your real team",
         b1, b2, b3 = st.columns(3)
         with b1:
             st.download_button("Save squad file",
-                               _sjson.dumps({"names": st.session_state["my_squad_names"],
-                                             "captain": st.session_state.get("fpl_captain"),
-                                             "vice": st.session_state.get("fpl_vice"),
-                                             "label": st.session_state.get("squad_label")},
-                                            indent=2).encode(),
+                               _json.dumps({"names": st.session_state["my_squad_names"],
+                                            "captain": st.session_state.get("fpl_captain"),
+                                            "vice": st.session_state.get("fpl_vice"),
+                                            "label": st.session_state.get("squad_label")},
+                                           indent=2).encode(),
                                "my_fpl_squad.json", "application/json")
         with b2:
             if st.session_state.get("squad_undo") and st.button("Undo last import"):
@@ -343,6 +353,7 @@ with st.expander("🔗 Squad Link — import your real team",
                 for k in ["my_squad", "chip_squad", "cap_squad"]:
                     st.session_state[k] = []
                 st.info("Squad cleared.")
+
 
 tabs = st.tabs(["🔥 Projections", "🧠 Squad Builder", "🎯 Captaincy",
                 "🚑 Availability & News", "🃏 Chip Planner", "⚖️ Transfer Lab",
@@ -396,7 +407,8 @@ with tabs[0]:
 # ---------------- SQUAD BUILDER ----------------
 with tabs[1]:
     st.subheader("Generate optimal squad")
-    budget = st.slider("Budget (£m)", 80.0, 100.0, 100.0, 0.5)
+    budget = st.slider("Budget (£m)", 80.0, 100.0,
+                       float(min(100.0, max(80.0, st.session_state.get("squad_value", 100.0)))), 0.5)
     max_team = st.selectbox("Max players per team", [2, 3], index=1)
     if st.button("Optimize 15-player team", type="primary"):
         import traceback
@@ -464,7 +476,6 @@ with tabs[2]:
         st.warning("Captaincy matrix needs floor/ceiling from the ML models.")
 
     st.markdown("#### 🎒 Your squad's captaincy plan")
-    from chip_planner import project_matrix
     cap_names = sorted(df["web_name"].unique().tolist())
     c1, c2 = st.columns([3, 1])
     with c1:
@@ -756,49 +767,55 @@ with tabs[5]:
                     "double/blank gameweeks. Form changes and injuries after this week are not modelled."
                 )
 
-st.caption("Data: official FPL API · Models retrain automatically every Sunday 02:00 UTC.")
-
 # ---------------- MY SQUAD (SQUAD-AWARE TRANSFERS) ----------------
-from transfer_simulator import find_best_transfers
-
 with tabs[6]:
     st.subheader("🎒 My Squad — Personalized Transfer Targets")
-    st.caption("Select your actual 15 players and bank. The engine will find the mathematically best Free Transfers and -4 Hit Transfers specifically for your team.")
+    st.caption("Select your actual 15 players and bank. The engine finds the mathematically best "
+               "Free Transfers and -4 Hit Transfers specifically for your team.")
 
     names = sorted(df["web_name"].unique().tolist())
-    
     c1, c2 = st.columns([3, 1])
     with c1:
-        my_squad_names = st.multiselect("Select your current 15 players", names, max_selections=15, help="Pick exactly 15 players.", key="my_squad")
+        my_squad_names = st.multiselect("Select your current 15 players", names,
+                                        max_selections=15, help="Pick exactly 15 players.",
+                                        key="my_squad")
     with c2:
-        my_bank = st.number_input("Bank (£m)", min_value=0.0, max_value=20.0, value=1.0, step=0.1)
+        my_bank = st.number_input("Bank (£m)", min_value=0.0, max_value=20.0,
+                                  value=float(st.session_state.get("squad_bank", 1.0)), step=0.1)
 
     if st.button("Find Best Transfers", type="primary"):
         if len(my_squad_names) != 15:
             st.error(f"You selected {len(my_squad_names)} players. Please select exactly 15.")
         else:
             current_squad = df[df["web_name"].isin(my_squad_names)].copy()
-            
-            # Sanity check: ensure we actually got 15 rows
             if len(current_squad) != 15:
                 st.error("Data mismatch. Try again.")
             else:
                 with st.spinner("Calculating thousands of transfer combinations..."):
                     free_transfers = find_best_transfers(current_squad, df, my_bank, hits=0)
                     hit_transfers = find_best_transfers(current_squad, df, my_bank, hits=4)
-                
+
                 st.markdown("### ✅ Best FREE Transfers (No Hit)")
                 if free_transfers.empty or free_transfers['net'].iloc[0] <= 0:
-                    st.success("Your squad is already optimized! No free transfer will improve your projected points this week. Save your transfer.")
+                    st.success("Your squad is already optimized! No free transfer will improve your "
+                               "projected points this week. Save your transfer.")
                 else:
-                    show_cols = ['OUT', 'OUT_team', 'OUT_price', 'OUT_pts', 'IN', 'IN_team', 'IN_price', 'IN_pts', 'delta']
-                    st.dataframe(free_transfers[show_cols].head(5).round(2), use_container_width=True, hide_index=True)
-                    st.caption(f"Top recommendation: Sell **{free_transfers.iloc[0]['OUT']}**, Buy **{free_transfers.iloc[0]['IN']}** for a net gain of **+{free_transfers.iloc[0]['delta']:.2f} pts**.")
+                    show_cols = ['OUT', 'OUT_team', 'OUT_price', 'OUT_pts',
+                                 'IN', 'IN_team', 'IN_price', 'IN_pts', 'delta']
+                    st.dataframe(free_transfers[show_cols].head(5).round(2),
+                                 use_container_width=True, hide_index=True)
+                    st.caption(f"Top recommendation: Sell **{free_transfers.iloc[0]['OUT']}**, "
+                               f"Buy **{free_transfers.iloc[0]['IN']}** for a net gain of "
+                               f"**+{free_transfers.iloc[0]['delta']:.2f} pts**.")
 
                 st.markdown("### ⚠️ Best HIT Transfers (-4 Points)")
-                st.caption("Only take a hit if the 'net' column is significantly positive (e.g., > +2.0) and you have a strong captaincy differential.")
+                st.caption("Only take a hit if the 'net' column is significantly positive (e.g. > +2.0) "
+                           "and you have a strong captaincy differential.")
                 if hit_transfers.empty or hit_transfers['net'].iloc[0] <= 0:
                     st.info("No transfer is worth taking a -4 point hit for this week.")
                 else:
                     show_cols = ['OUT', 'OUT_team', 'IN', 'IN_team', 'delta', 'net']
-                    st.dataframe(hit_transfers[show_cols].head(5).round(2), use_container_width=True, hide_index=True)
+                    st.dataframe(hit_transfers[show_cols].head(5).round(2),
+                                 use_container_width=True, hide_index=True)
+
+st.caption("Data: official FPL API · Models retrain automatically every Sunday 02:00 UTC.")
