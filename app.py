@@ -134,6 +134,7 @@ with st.expander("🔗 Link your FPL team (auto-fill squad)", expanded=False):
             elif status != 200:
                 st.error(f"FPL returned HTTP {status} for this entry. Try again later.")
             else:
+                m = meta or {}
                 try:
                     id2name = dict(zip(pd.to_numeric(players["id"], errors="coerce"),
                                        players["web_name"]))
@@ -151,8 +152,7 @@ with st.expander("🔗 Link your FPL team (auto-fill squad)", expanded=False):
                         ev, picks, statuses = fetch_entry_picks(eid, evs)
                     except Exception:
                         ev, picks = fetch_entry_history_latest(eid)
-                        note = (f" (from GW{ev} history — pending transfers not included)"
-                                if ev != base else "")
+                        note = f" (from GW{ev} history — pending transfers not included)"
                     names_loaded, capt, vice = [], None, None
                     for pk in picks:
                         nm = id2name.get(pk.get("element"))
@@ -168,15 +168,21 @@ with st.expander("🔗 Link your FPL team (auto-fill squad)", expanded=False):
                             st.session_state[k] = sorted(names_loaded)
                         st.session_state["fpl_captain"] = capt
                         st.session_state["fpl_vice"] = vice
-                        label = (meta or {}).get("team_name") or "Your team"
+                        label = m.get("team_name") or "Your team"
                         st.success(f"Loaded **{label}** — 15 players from GW{ev}{note}. "
                                    f"Captain: {capt} · Vice: {vice}. "
                                    f"My Squad / Chip Planner / Captaincy tabs are pre-filled.")
                     else:
                         st.warning(f"Found {len(names_loaded)} players; expected 15.")
                 except Exception as e:
-                    st.error(f"Could not load squad: {type(e).__name__}: {e}. "
-                             f"If this persists, select your 15 manually in the tabs below.")
+                    st.error(
+                        f"Entry exists — **{m.get('team_name')}** ({m.get('manager')}) "
+                        f"with {m.get('total_points')} pts — but FPL has NO lineup recorded for it. "
+                        f"That means it is a brand-new/unfinished team (first deadline not passed yet), "
+                        f"or this ID belongs to a different team than the one you play with. "
+                        f"Use the entry ID of your active team, or select your 15 manually below. "
+                        f"({type(e).__name__}: {e})"
+                    )
         else:
             st.warning("Enter your Entry ID first.")
 
