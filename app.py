@@ -119,7 +119,8 @@ if df.empty:
     st.stop()
 
 tabs = st.tabs(["🔥 Projections", "🧠 Squad Builder", "🎯 Captaincy",
-                "🚑 Availability & News", "🃏 Chip Planner", "⚖️ Transfer Lab"])
+                "🚑 Availability & News", "🃏 Chip Planner", "⚖️ Transfer Lab",
+                "🎒 My Squad"])
 
 # ---------------- PROJECTIONS ----------------
 with tabs[0]:
@@ -402,3 +403,48 @@ with tabs[5]:
                 )
 
 st.caption("Data: official FPL API · Models retrain automatically every Sunday 02:00 UTC.")
+
+# ---------------- MY SQUAD (SQUAD-AWARE TRANSFERS) ----------------
+from transfer_simulator import find_best_transfers
+
+with tabs[6]:
+    st.subheader("🎒 My Squad — Personalized Transfer Targets")
+    st.caption("Select your actual 15 players and bank. The engine will find the mathematically best Free Transfers and -4 Hit Transfers specifically for your team.")
+
+    names = sorted(df["web_name"].unique().tolist())
+    
+    c1, c2 = st.columns([3, 1])
+    with c1:
+        my_squad_names = st.multiselect("Select your current 15 players", names, max_selections=15, help="Pick exactly 15 players.")
+    with c2:
+        my_bank = st.number_input("Bank (£m)", min_value=0.0, max_value=20.0, value=1.0, step=0.1)
+
+    if st.button("Find Best Transfers", type="primary"):
+        if len(my_squad_names) != 15:
+            st.error(f"You selected {len(my_squad_names)} players. Please select exactly 15.")
+        else:
+            current_squad = df[df["web_name"].isin(my_squad_names)].copy()
+            
+            # Sanity check: ensure we actually got 15 rows
+            if len(current_squad) != 15:
+                st.error("Data mismatch. Try again.")
+            else:
+                with st.spinner("Calculating thousands of transfer combinations..."):
+                    free_transfers = find_best_transfers(current_squad, df, my_bank, hits=0)
+                    hit_transfers = find_best_transfers(current_squad, df, my_bank, hits=4)
+                
+                st.markdown("### ✅ Best FREE Transfers (No Hit)")
+                if free_transfers.empty or free_transfers['net'].iloc[0] <= 0:
+                    st.success("Your squad is already optimized! No free transfer will improve your projected points this week. Save your transfer.")
+                else:
+                    show_cols = ['OUT', 'OUT_team', 'OUT_price', 'OUT_pts', 'IN', 'IN_team', 'IN_price', 'IN_pts', 'delta']
+                    st.dataframe(free_transfers[show_cols].head(5).round(2), use_container_width=True, hide_index=True)
+                    st.caption(f"Top recommendation: Sell **{free_transfers.iloc[0]['OUT']}**, Buy **{free_transfers.iloc[0]['IN']}** for a net gain of **+{free_transfers.iloc[0]['delta']:.2f} pts**.")
+
+                st.markdown("### ⚠️ Best HIT Transfers (-4 Points)")
+                st.caption("Only take a hit if the 'net' column is significantly positive (e.g., > +2.0) and you have a strong captaincy differential.")
+                if hit_transfers.empty or hit_transfers['net'].iloc[0] <= 0:
+                    st.info("No transfer is worth taking a -4 point hit for this week.")
+                else:
+                    show_cols = ['OUT', 'OUT_team', 'IN', 'IN_team', 'delta', 'net']
+                    st.dataframe(hit_transfers[show_cols].head(5).round(2), use_container_width=True, hide_index=True)

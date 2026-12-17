@@ -104,4 +104,50 @@ def analyze_transfer(df, fdr_df, count_df, out_name, in_name, hit,
 
     return {"tbl": tbl, "breakeven": breakeven, "net_end": net_end,
             "hit": int(hit), "kind": kind, "verdict": verdict,
-            "out": out_name, "in": in_name}
+            "out": out_name, "in": in_name}    
+
+def find_best_transfers(current_squad, all_players, bank, hits=0):
+    """Finds the best single transfers for a specific 15-man squad."""
+    if current_squad.empty or all_players.empty:
+        return pd.DataFrame()
+        
+    results = []
+    # For each player in current squad, try swapping them out
+    for _, out_player in current_squad.iterrows():
+        available_budget = float(bank) + float(out_player['price_m'])
+        
+        # Filter candidates we can afford and don't already own
+        in_candidates = all_players[
+            (all_players['price_m'] <= available_budget) &
+            (~all_players['web_name'].isin(current_squad['web_name']))
+        ]
+        
+        for _, in_player in in_candidates.iterrows():
+            # Check max 3 per team rule
+            team_count = (current_squad['team'] == in_player['team']).sum()
+            if out_player['team'] == in_player['team']:
+                team_count -= 1
+            
+            if team_count >= 3:
+                continue 
+
+            delta = float(in_player['projected_points']) - float(out_player['projected_points'])
+            results.append({
+                'OUT': out_player['web_name'],
+                'OUT_team': out_player['team'],
+                'OUT_price': out_player['price_m'],
+                'OUT_pts': out_player['projected_points'],
+                'IN': in_player['web_name'],
+                'IN_team': in_player['team'],
+                'IN_price': in_player['price_m'],
+                'IN_pts': in_player['projected_points'],
+                'delta': delta,
+                'net': delta - float(hits),
+                'cost': in_player['price_m'] - out_player['price_m']
+            })
+            
+    if not results:
+        return pd.DataFrame()
+        
+    res_df = pd.DataFrame(results)
+    return res_df.sort_values('net', ascending=False).drop_duplicates(subset=['OUT', 'IN']).head(10)
