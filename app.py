@@ -1,4 +1,4 @@
-# app.py -- FPL EDGE: SQUAD LINK + PROJECTIONS + SQUAD + CAPTAINCY + NEWS + CHIPS + TRANSFERS + MY SQUAD
+# app.py -- FPL EDGE: SQUAD LINK + PROJECTIONS + SQUAD + CAPTAINCY + NEWS + CHIPS + TRANSFERS + MY SQUAD + OPTIMISER
 import html
 import json as _json
 from pathlib import Path as _Path
@@ -16,6 +16,7 @@ from transfer_simulator import (analyze_transfer, CAPTAIN_NONE, CAPTAIN_IN, CAPT
                                 find_best_transfers)
 from fpl_entry import (fetch_entry_picks, fetch_entry_context, parse_squad_text,
                        find_entry_in_league, BOOKMARKLET, ALL_CHIPS)
+from squad_optimiser import optimise_squad as _optimise_squad
 
 st.set_page_config(page_title="FPL Edge", page_icon="🏆", layout="wide")
 
@@ -775,7 +776,7 @@ with tabs[5]:
                     "double/blank gameweeks. Form changes and injuries after this week are not modelled."
                 )
 
-# ---------------- MY SQUAD (SQUAD-AWARE TRANSFERS) ----------------
+# ---------------- MY SQUAD (SQUAD-AWARE TRANSFERS + OPTIMISER) ----------------
 with tabs[6]:
     st.subheader("🎒 My Squad — Personalized Transfer Targets")
     st.caption("Select your actual 15 players and bank. The engine finds the mathematically best "
@@ -825,5 +826,44 @@ with tabs[6]:
                     show_cols = ['OUT', 'OUT_team', 'IN', 'IN_team', 'delta', 'net']
                     st.dataframe(hit_transfers[show_cols].head(5).round(2),
                                  use_container_width=True, hide_index=True)
+
+    # ---------------- SQUAD OPTIMISER ----------------
+    st.markdown("### 🛠 Full Squad Optimiser (multi-transfer, horizon-aware)")
+    st.caption("Searches legal transfer paths (1 free, then 2 with a -4 hit) that maximise your "
+               "starting-XI points over the chosen horizon, respecting budget, 2-5-5-3 shape and "
+               "max 3 per club.")
+    opt_horizon = st.slider("Optimisation horizon (GWs)", 2, 6, 4, key="opt_horizon")
+    if st.button("Optimise my squad", type="primary"):
+        cur = pool[pool["web_name"].isin(my_squad_names)]
+        if len(cur) != 15:
+            st.error("Select or link your 15 players first.")
+        else:
+            with st.spinner("Searching legal transfer paths..."):
+                start_o = int(next_gw or 1)
+                all_fx_o = get_fixtures_cached()
+                _, fdr_o, cnt_o = build_matrix(all_fx_o, teams, start_o, opt_horizon)
+                options, htot_o = _optimise_squad(cur, pool, df, my_bank,
+                                                  fdr_o, cnt_o, start_o, opt_horizon, steps=2)
+            for opt in options:
+                tlist = " · ".join(f"{o} → {i}" for o, i in opt["transfers"]) or "none"
+                line = (f"**{opt['step']} transfer(s), hit -{opt['hit']}:** {tlist} — "
+                        f"XI {opt['xi_pts']} pts over {opt_horizon} GWs, net {opt['net']:+.2f} vs holding")
+                if opt["net"] > 0:
+                    st.success(line)
+                else:
+                    st.info(line)
+            best_opt = max(options, key=lambda o: o["net"])
+            if best_opt["net"] > 0:
+                st.caption("Recommended path: "
+                           + (" · ".join(f"{o} → {i}" for o, i in best_opt["transfers"]))
+                           + f" (net {best_opt['net']:+.2f} pts over the horizon).")
+                st.markdown("**Resulting optimised squad:**")
+                cols_o = [c for c in ["web_name", "position", "team", "price_m"]
+                          if c in best_opt["squad"].columns]
+                st.dataframe(best_opt["squad"][cols_o].sort_values(["position", "web_name"]),
+                             use_container_width=True, hide_index=True)
+            else:
+                st.caption("Recommended: HOLD — no legal transfer beats staying put over this "
+                           "horizon. Save your transfer for a double gameweek.")
 
 st.caption("Data: official FPL API · Models retrain automatically every Sunday 02:00 UTC.")
