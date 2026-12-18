@@ -113,6 +113,13 @@ except Exception as e:
 df = project_players(players, teams, fixtures)
 next_gw = debug.get("next_gw")
 
+# Full pool: EVERY player (incl. injured/unavailable) with projections merged (0 if unavailable).
+_proj_cols = [c for c in ["projected_points", "predicted_floor", "predicted_ceiling",
+                          "value", "fixture_factor"] if c in df.columns]
+pool = all_players.merge(df[["id"] + _proj_cols], on="id", how="left")
+for c in _proj_cols:
+    pool[c] = pool[c].fillna(0.0)
+
 st.markdown(
     f"<div class='hero'><h1>🏆 FPL EDGE</h1>"
     f"<p>Live ML projections · squad optimiser · captaincy matrix · injury awareness · chip timing.</p>"
@@ -139,7 +146,7 @@ if df.empty:
 def _squad_rows(names):
     if not names:
         return pd.DataFrame()
-    return df[df["web_name"].isin(names)].copy()
+    return pool[pool["web_name"].isin(names)].copy()
 
 
 def _render_board():
@@ -208,7 +215,8 @@ def _load_squad(eid):
             f"value £{ctx['value']:.1f}m · bank £{ctx['bank']:.1f}m · "
             f"chips used: {', '.join(ctx['chips_used']) or 'none'}")
     try:
-        id2name = dict(zip(pd.to_numeric(players["id"], errors="coerce"), players["web_name"]))
+        id2name = dict(zip(pd.to_numeric(all_players["id"], errors="coerce"),
+                           all_players["web_name"]))
         base = int(next_gw or 1)
         fin = events.copy()
         fin["id"] = pd.to_numeric(fin["id"], errors="coerce")
@@ -253,7 +261,7 @@ with st.expander("🔗 Squad Link — import your real team",
                            "(web names, full names or surnames all work)", height=100,
                            placeholder="Raya, Saliba, Gabriel, Salah, Mbeumo, Haaland, ...")
         if st.button("Preview match"):
-            matched, missing = parse_squad_text(raw, df)
+            matched, missing = parse_squad_text(raw, pool)
             st.session_state["paste_preview"] = (matched, missing)
         if st.session_state.get("paste_preview"):
             matched, missing = st.session_state["paste_preview"]
@@ -320,7 +328,7 @@ with st.expander("🔗 Squad Link — import your real team",
         if up is not None and st.button("Load saved squad"):
             try:
                 payload = _json.loads(up.read().decode("utf-8"))
-                names = [n for n in payload.get("names", []) if n in set(df["web_name"])]
+                names = [n for n in payload.get("names", []) if n in set(pool["web_name"])]
                 if len(names) == 15:
                     _apply_squad(names, payload.get("captain"), payload.get("vice"),
                                  payload.get("label", "Saved squad"), "saved file")
@@ -476,7 +484,7 @@ with tabs[2]:
         st.warning("Captaincy matrix needs floor/ceiling from the ML models.")
 
     st.markdown("#### 🎒 Your squad's captaincy plan")
-    cap_names = sorted(df["web_name"].unique().tolist())
+    cap_names = sorted(pool["web_name"].unique().tolist())
     c1, c2 = st.columns([3, 1])
     with c1:
         cap_squad = st.multiselect("Select your 15 players", cap_names,
@@ -485,7 +493,7 @@ with tabs[2]:
         cap_horizon = st.slider("Horizon (GWs)", 1, 6, 3)
 
     if len(cap_squad) == 15:
-        sq = df[df["web_name"].isin(cap_squad)]
+        sq = pool[pool["web_name"].isin(cap_squad)]
         if len(sq) == 15:
             pa, pb, pc, pd_ = st.columns(4)
             with pa:
@@ -517,7 +525,7 @@ with tabs[2]:
             try:
                 all_fx = get_fixtures_cached()
                 _, fdr_c, cnt_c = build_matrix(all_fx, teams, start, cap_horizon)
-                P = project_matrix(df, fdr_c, cnt_c, start, cap_horizon)
+                P = project_matrix(pool, fdr_c, cnt_c, start, cap_horizon)
                 Psq = P.loc[sq.index]
                 gws = list(Psq.columns)
                 own = sq["selected_by_percent"].to_numpy(dtype=float)
@@ -673,13 +681,13 @@ with tabs[4]:
         st.dataframe(sw.head(12).round(2), use_container_width=True, hide_index=True)
 
         st.markdown("#### 🎒 Personalised chip plan")
-        names = sorted(df["web_name"].unique().tolist())
+        names = sorted(pool["web_name"].unique().tolist())
         chip_squad = st.multiselect("Select your 15 players to unlock your personal season schedule",
                                     names, key="chip_squad", max_selections=15)
         if len(chip_squad) == 15:
-            sq_df = df[df["web_name"].isin(chip_squad)]
+            sq_df = pool[pool["web_name"].isin(chip_squad)]
             if len(sq_df) == 15:
-                gains = squad_chip_gains(sq_df, df, fdr, cnt, start, horizon)
+                gains = squad_chip_gains(sq_df, pool, fdr, cnt, start, horizon)
                 gtable = pd.DataFrame({k: v for k, v in gains.items()})
                 gtable.index.name = "GW"
                 st.markdown("**Expected chip gain per gameweek (points):**")
@@ -710,7 +718,7 @@ with tabs[5]:
     st.subheader("Transfer Lab — hit analysis")
     st.caption("Sell one player, buy another, and see exactly when the points hit pays for itself.")
 
-    names = sorted(df["web_name"].unique().tolist())
+    names = sorted(pool["web_name"].unique().tolist())
     c1, c2, c3 = st.columns(3)
     with c1:
         out_name = st.selectbox("Player OUT (sell)", names, index=0)
@@ -738,7 +746,7 @@ with tabs[5]:
             try:
                 all_fx = get_fixtures_cached()
                 _, fdr, cnt = build_matrix(all_fx, teams, start, horizon)
-                res = analyze_transfer(df, fdr, cnt, out_name, in_name,
+                res = analyze_transfer(pool, fdr, cnt, out_name, in_name,
                                        int(hit), cap_code, start, horizon)
             except Exception as e:
                 st.error(f"Analysis failed: {type(e).__name__}: {e}")
@@ -773,7 +781,7 @@ with tabs[6]:
     st.caption("Select your actual 15 players and bank. The engine finds the mathematically best "
                "Free Transfers and -4 Hit Transfers specifically for your team.")
 
-    names = sorted(df["web_name"].unique().tolist())
+    names = sorted(pool["web_name"].unique().tolist())
     c1, c2 = st.columns([3, 1])
     with c1:
         my_squad_names = st.multiselect("Select your current 15 players", names,
@@ -787,7 +795,7 @@ with tabs[6]:
         if len(my_squad_names) != 15:
             st.error(f"You selected {len(my_squad_names)} players. Please select exactly 15.")
         else:
-            current_squad = df[df["web_name"].isin(my_squad_names)].copy()
+            current_squad = pool[pool["web_name"].isin(my_squad_names)].copy()
             if len(current_squad) != 15:
                 st.error("Data mismatch. Try again.")
             else:
