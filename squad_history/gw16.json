@@ -1,12 +1,12 @@
 {
   "gw": 16,
   "deadline_time": "2026-12-19T11:00:00+00:00",
-  "generated_at": "2026-12-18T23:24:08.777344+00:00",
-  "hours_before_deadline": 11.6,
+  "generated_at": "2026-12-19T04:14:13.890745+00:00",
+  "hours_before_deadline": 6.76,
   "budget": 100.0,
   "squad_proj_pts": 95.94,
   "xi_proj_pts": 72.09,
-  "cost": 98.9,
+  "cost": 99.0,
   "captain": "Haaland",
   "vice": "Wirtz",
   "differential": "Rudoni",
@@ -19,7 +19,7 @@
       "projected_points": 6.375,
       "predicted_floor": 4.463,
       "predicted_ceiling": 8.288,
-      "selected_by_percent": 27.9
+      "selected_by_percent": 28.0
     },
     {
       "web_name": "Hill",
@@ -29,7 +29,7 @@
       "projected_points": 7.074,
       "predicted_floor": 4.952,
       "predicted_ceiling": 9.196,
-      "selected_by_percent": 12.6
+      "selected_by_percent": 12.8
     },
     {
       "web_name": "De Cuyper",
@@ -45,7 +45,7 @@
       "web_name": "Vuskovic",
       "position": "DEF",
       "team": "BHA",
-      "price_m": 5.5,
+      "price_m": 5.6,
       "projected_points": 6.178,
       "predicted_floor": 4.325,
       "predicted_ceiling": 8.031,
@@ -59,7 +59,7 @@
       "projected_points": 6.093,
       "predicted_floor": 4.265,
       "predicted_ceiling": 7.921,
-      "selected_by_percent": 2.9
+      "selected_by_percent": 3.0
     },
     {
       "web_name": "Wirtz",
@@ -79,7 +79,7 @@
       "projected_points": 6.469,
       "predicted_floor": 4.528,
       "predicted_ceiling": 8.409,
-      "selected_by_percent": 23.3
+      "selected_by_percent": 23.2
     },
     {
       "web_name": "Tavernier",
@@ -89,7 +89,7 @@
       "projected_points": 6.275,
       "predicted_floor": 4.393,
       "predicted_ceiling": 8.158,
-      "selected_by_percent": 37.6
+      "selected_by_percent": 37.7
     },
     {
       "web_name": "\u00d8degaard",
@@ -99,7 +99,7 @@
       "projected_points": 6.204,
       "predicted_floor": 4.342,
       "predicted_ceiling": 8.065,
-      "selected_by_percent": 18.4
+      "selected_by_percent": 18.7
     },
     {
       "web_name": "Rudoni",
@@ -109,7 +109,7 @@
       "projected_points": 6.16,
       "predicted_floor": 4.312,
       "predicted_ceiling": 8.007,
-      "selected_by_percent": 4.5
+      "selected_by_percent": 4.4
     },
     {
       "web_name": "Haaland",
@@ -141,7 +141,7 @@
       "projected_points": 5.999,
       "predicted_floor": 4.199,
       "predicted_ceiling": 7.798,
-      "selected_by_percent": 14.2
+      "selected_by_percent": 14.3
     },
     {
       "web_name": "N.Jackson",
@@ -151,7 +151,7 @@
       "projected_points": 6.047,
       "predicted_floor": 4.233,
       "predicted_ceiling": 7.862,
-      "selected_by_percent": 31.3
+      "selected_by_percent": 31.2
     },
     {
       "web_name": "Calvert-Lewin",
@@ -161,7 +161,7 @@
       "projected_points": 5.92,
       "predicted_floor": 4.144,
       "predicted_ceiling": 7.696,
-      "selected_by_percent": 26.5
+      "selected_by_percent": 26.4
     }
   ]
 }
