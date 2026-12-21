@@ -895,20 +895,22 @@ with tabs[7]:
         m4.metric("Rank corr", f"{summary['rank_corr'].mean():.2f}")
         m5.metric("Top-20 hit", f"{100 * summary['top20_hit'].mean():.0f}%")
 
-        if "mae_form" in summary.columns:
-            edge = summary["mae_form"].mean() - summary["mae"].mean()
-            if edge > 0:
-                st.success(f"Model beats the form-only baseline by **{edge:.2f} pts MAE** on average.")
-            else:
-                st.warning(f"Model is currently {-edge:.2f} pts MAE worse than the form baseline — "
-                           f"check the retrain is green and features are aligned.")
+        if "mae_form" in summary.columns and summary["mae_form"].notna().any():
+            edge = float(summary["mae_form"].mean() - summary["mae"].mean())
+            if pd.notna(edge):
+                if edge > 0:
+                    st.success(f"Model beats the form-only baseline by **{edge:.2f} pts MAE** on average.")
+                else:
+                    st.warning(f"Model is currently {-edge:.2f} pts MAE worse than the form baseline — "
+                               f"check the retrain is green and features are aligned.")
 
         chart_cols = [c for c in ["mae", "mae_form", "mae_ppg"] if c in summary.columns]
         cd = summary.set_index("gw")[chart_cols].rename(
             columns={"mae": "Model", "mae_form": "Form baseline", "mae_ppg": "PPG baseline"})
         st.markdown("**Error per gameweek — lower is better**")
-        st.line_chart(cd, color=[PALETTE[0], PALETTE[2], PALETTE[3]])
-        st.dataframe(summary.round(3), hide_index=True, use_container_width=True)
+        st.line_chart(cd, color=PALETTE[:len(cd.columns)])
+        show = summary.drop(columns=[c for c in ["final"] if c in summary.columns], errors="ignore")
+        st.dataframe(show.round(3), hide_index=True, use_container_width=True)
 
         pos_rows = []
         for gw, d in details.items():
@@ -918,7 +920,7 @@ with tabs[7]:
             pv = pd.DataFrame(pos_rows).pivot_table(index="gw", columns="position", values="mae")
             pv = pv[[c for c in ["GK", "DEF", "MID", "FWD"] if c in pv.columns]]
             st.markdown("**Error by position across gameweeks**")
-            st.bar_chart(pv, color=[PALETTE[2], PALETTE[1], PALETTE[0], PALETTE[3]])
+            st.bar_chart(pv, color=PALETTE[:len(pv.columns)])
 
         sc = pd.DataFrame(latest.get("scatter", []))
         if not sc.empty:
@@ -937,8 +939,8 @@ with tabs[7]:
             if not un.empty:
                 st.dataframe(un, hide_index=True, use_container_width=True)
 
-        st.caption(f"GW{latest_gw} captain pick: **{latest.get('captain_pick', '—')}** scored "
-                   f"{latest.get('captain_actual', 0)} pts; best available return was "
+        st.caption(f"GW{latest_gw} top projected player: **{latest.get('captain_pick', '—')}** "
+                   f"returned {latest.get('captain_actual', 0)} raw pts; best raw return in the pool was "
                    f"{latest.get('best_actual', 0)} pts.")
 
     st.markdown("#### 🧾 Your manager audit — captain efficiency, bench waste, hits")
@@ -950,26 +952,33 @@ with tabs[7]:
     with a2:
         audit_back = st.slider("Gameweeks to audit", 1, 10, 5, key="audit_back")
     if st.button("Audit my gameweeks"):
-        if audit_eid > 0 and next_gw:
+        if audit_eid <= 0:
+            st.session_state.pop("manager_audit", None)
+            st.warning("Enter your entry ID first.")
+        elif not next_gw:
+            st.session_state.pop("manager_audit", None)
+            st.warning("Could not determine the current gameweek — refresh data and try again.")
+        else:
             gws = [g for g in range(int(next_gw) - int(audit_back), int(next_gw)) if g > 0]
             with st.spinner("Reading your picks and results..."):
-                aud = audit_entry(audit_eid, gws)
-            if aud.empty:
-                st.warning("No finished-gameweek picks found for this entry.")
-            else:
-                k1, k2, k3, k4 = st.columns(4)
-                k1.metric("Points scored", int(aud["points"].sum()))
-                k2.metric("Captain pts lost", int(aud["captain_loss"].sum()))
-                k3.metric("Bench pts wasted", int(aud["bench_pts"].sum()))
-                k4.metric("Hit pts spent", int(aud["hits"].sum()))
-                st.line_chart(aud.set_index("gw")[["points", "captain_loss", "bench_pts", "hits"]],
-                              color=[PALETTE[0], PALETTE[5], PALETTE[2], PALETTE[3]])
-                st.dataframe(aud, hide_index=True, use_container_width=True)
-                st.caption("Captain pts lost = best captain available in your XI minus the one you chose. "
-                           "Bench waste = points your bench scored that didn't count. "
-                           "These are the leaks the Captaincy and Chip Planner tabs are built to close.")
+                st.session_state["manager_audit"] = audit_entry(audit_eid, gws)
+
+    aud = st.session_state.get("manager_audit")
+    if aud is not None:
+        if aud.empty:
+            st.warning("No finished-gameweek picks found for this entry.")
         else:
-            st.warning("Enter your entry ID first.")
+            k1, k2, k3, k4 = st.columns(4)
+            k1.metric("Points scored", int(aud["points"].sum()))
+            k2.metric("Captain pts lost", int(aud["captain_loss"].sum()))
+            k3.metric("Bench pts wasted", int(aud["bench_pts"].sum()))
+            k4.metric("Hit pts spent", int(aud["hits"].sum()))
+            chart_df = aud.set_index("gw")[["points", "captain_loss", "bench_pts", "hits"]]
+            st.line_chart(chart_df, color=PALETTE[:len(chart_df.columns)])
+            st.dataframe(aud, hide_index=True, use_container_width=True)
+            st.caption("Captain pts lost uses FPL multipliers (C×2 / TC×3), including vice-captain "
+                       "takeover when the captain blanks. Bench waste ignores Bench Boost weeks. "
+                       "These are the leaks the Captaincy and Chip Planner tabs are built to close.")
 
     snap = audit_squad_snapshots()
     if not snap.empty:
