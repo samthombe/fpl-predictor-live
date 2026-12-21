@@ -1,4 +1,4 @@
-# app.py -- FPL EDGE: SQUAD LINK + PROJECTIONS + SQUAD + CAPTAINCY + NEWS + CHIPS + TRANSFERS + MY SQUAD + OPTIMISER
+# app.py -- FPL EDGE: SQUAD LINK + PROJECTIONS + SQUAD + CAPTAINCY + NEWS + CHIPS + TRANSFERS + MY SQUAD + TRACK RECORD
 import html
 import json as _json
 from pathlib import Path as _Path
@@ -17,6 +17,7 @@ from transfer_simulator import (analyze_transfer, CAPTAIN_NONE, CAPTAIN_IN, CAPT
 from fpl_entry import (fetch_entry_picks, fetch_entry_context, parse_squad_text,
                        find_entry_in_league, BOOKMARKLET, ALL_CHIPS)
 from squad_optimiser import optimise_squad as _optimise_squad
+from accuracy import (score_all, list_snapshots, audit_entry, audit_squad_snapshots, PALETTE)
 
 st.set_page_config(page_title="FPL Edge", page_icon="🏆", layout="wide")
 
@@ -24,7 +25,8 @@ CSS = """
 <style>
 :root{
   --pitch:#00E5A0; --volt:#7CFF4F; --amber:#FFB020; --danger:#FF4D6D;
-  --info:#38BDF8; --magenta:#F472B6; --ink:#0B1220; --surface:#121A2B; --line:#22304A;
+  --info:#38BDF8; --magenta:#F472B6; --violet:#A78BFA; --cyan:#22D3EE;
+  --ink:#0B1220; --surface:#121A2B; --line:#22304A;
 }
 [data-testid="stAppViewContainer"]{
   background:
@@ -59,7 +61,6 @@ CSS = """
   font-weight:800;letter-spacing:.6px;margin-right:8px;}
 .pill-out{background:rgba(255,77,109,.16);color:#FF8FA3;border:1px solid rgba(255,77,109,.5);}
 .pill-doubt{background:rgba(255,176,32,.16);color:#FFD08A;border:1px solid rgba(255,176,32,.5);}
-.pill-monitor{background:rgba(56,189,248,.16);color:#9BDcF8;border:1px solid rgba(56,189,248,.5);}
 .news-card{border:1px solid var(--line);border-left:4px solid var(--danger);
   background:var(--surface);border-radius:12px;padding:12px 14px;margin-bottom:10px;}
 .news-card.doubt{border-left-color:var(--amber);}
@@ -114,7 +115,6 @@ except Exception as e:
 df = project_players(players, teams, fixtures)
 next_gw = debug.get("next_gw")
 
-# Full pool: EVERY player (incl. injured/unavailable) with projections merged (0 if unavailable).
 _proj_cols = [c for c in ["projected_points", "predicted_floor", "predicted_ceiling",
                           "value", "fixture_factor"] if c in df.columns]
 pool = all_players.merge(df[["id"] + _proj_cols], on="id", how="left")
@@ -123,7 +123,7 @@ for c in _proj_cols:
 
 st.markdown(
     f"<div class='hero'><h1>🏆 FPL EDGE</h1>"
-    f"<p>Live ML projections · squad optimiser · captaincy matrix · injury awareness · chip timing.</p>"
+    f"<p>Live ML projections · squad optimiser · captaincy matrix · injury awareness · chip timing · verified track record.</p>"
     f"<span class='gw-badge'>GAMEWEEK {next_gw if next_gw else '—'}</span></div>",
     unsafe_allow_html=True,
 )
@@ -366,7 +366,7 @@ with st.expander("🔗 Squad Link — import your real team",
 
 tabs = st.tabs(["🔥 Projections", "🧠 Squad Builder", "🎯 Captaincy",
                 "🚑 Availability & News", "🃏 Chip Planner", "⚖️ Transfer Lab",
-                "🎒 My Squad"])
+                "🎒 My Squad", "📊 Track Record"])
 
 # ---------------- PROJECTIONS ----------------
 with tabs[0]:
@@ -776,7 +776,7 @@ with tabs[5]:
                     "double/blank gameweeks. Form changes and injuries after this week are not modelled."
                 )
 
-# ---------------- MY SQUAD (SQUAD-AWARE TRANSFERS + OPTIMISER) ----------------
+# ---------------- MY SQUAD ----------------
 with tabs[6]:
     st.subheader("🎒 My Squad — Personalized Transfer Targets")
     st.caption("Select your actual 15 players and bank. The engine finds the mathematically best "
@@ -827,7 +827,6 @@ with tabs[6]:
                     st.dataframe(hit_transfers[show_cols].head(5).round(2),
                                  use_container_width=True, hide_index=True)
 
-    # ---------------- SQUAD OPTIMISER ----------------
     st.markdown("### 🛠 Full Squad Optimiser (multi-transfer, horizon-aware)")
     st.caption("Searches legal transfer paths (1 free, then 2 with a -4 hit) that maximise your "
                "starting-XI points over the chosen horizon, respecting budget, 2-5-5-3 shape and "
@@ -866,4 +865,116 @@ with tabs[6]:
                 st.caption("Recommended: HOLD — no legal transfer beats staying put over this "
                            "horizon. Save your transfer for a double gameweek.")
 
-st.caption("Data: official FPL API · Models retrain automatically every Sunday 02:00 UTC.")
+# ---------------- TRACK RECORD ----------------
+with tabs[7]:
+    st.subheader("📊 Track Record — proof, not promises")
+    st.caption("Every pre-deadline projection snapshot is scored against real FPL results: error, bias, "
+               "rank correlation, top-20 hit rate, and whether the model beats simple form/PPG baselines.")
+
+    summary, details = score_all(fetch=False)
+    t1, t2 = st.columns([1, 2])
+    with t1:
+        if st.button("Score finished GWs now", type="primary"):
+            with st.spinner("Fetching results and scoring snapshots..."):
+                summary, details = score_all(fetch=True)
+    with t2:
+        st.caption(f"Snapshots stored: {len(list_snapshots())} · gameweeks scored: {len(summary)}")
+
+    if summary.empty:
+        st.info("No scored gameweeks yet. The **Track Record** workflow snapshots projections before "
+                "each deadline and scores them automatically once results are in. Trigger it once from "
+                "GitHub Actions to start the journal.")
+    else:
+        latest_gw = max(details)
+        latest = details[latest_gw]
+        m1, m2, m3, m4, m5 = st.columns(5)
+        m1.metric("MAE (all)", f"{summary['mae'].mean():.2f}")
+        mp = summary["mae_played"].dropna()
+        m2.metric("MAE (played)", f"{mp.mean():.2f}" if len(mp) else "—")
+        m3.metric("Bias", f"{summary['bias'].mean():+.2f}")
+        m4.metric("Rank corr", f"{summary['rank_corr'].mean():.2f}")
+        m5.metric("Top-20 hit", f"{100 * summary['top20_hit'].mean():.0f}%")
+
+        if "mae_form" in summary.columns:
+            edge = summary["mae_form"].mean() - summary["mae"].mean()
+            if edge > 0:
+                st.success(f"Model beats the form-only baseline by **{edge:.2f} pts MAE** on average.")
+            else:
+                st.warning(f"Model is currently {-edge:.2f} pts MAE worse than the form baseline — "
+                           f"check the retrain is green and features are aligned.")
+
+        chart_cols = [c for c in ["mae", "mae_form", "mae_ppg"] if c in summary.columns]
+        cd = summary.set_index("gw")[chart_cols].rename(
+            columns={"mae": "Model", "mae_form": "Form baseline", "mae_ppg": "PPG baseline"})
+        st.markdown("**Error per gameweek — lower is better**")
+        st.line_chart(cd, color=[PALETTE[0], PALETTE[2], PALETTE[3]])
+        st.dataframe(summary.round(3), hide_index=True, use_container_width=True)
+
+        pos_rows = []
+        for gw, d in details.items():
+            for r in d.get("by_position", []):
+                pos_rows.append({"gw": gw, "position": r["position"], "mae": r["mae"]})
+        if pos_rows:
+            pv = pd.DataFrame(pos_rows).pivot_table(index="gw", columns="position", values="mae")
+            pv = pv[[c for c in ["GK", "DEF", "MID", "FWD"] if c in pv.columns]]
+            st.markdown("**Error by position across gameweeks**")
+            st.bar_chart(pv, color=[PALETTE[2], PALETTE[1], PALETTE[0], PALETTE[3]])
+
+        sc = pd.DataFrame(latest.get("scatter", []))
+        if not sc.empty:
+            st.markdown(f"**GW{latest_gw}: predicted vs actual**")
+            st.scatter_chart(sc, x="projected_points", y="actual_points", color="position")
+
+        o1, o2 = st.columns(2)
+        with o1:
+            st.markdown("**Biggest over-predictions**")
+            ov = pd.DataFrame(latest.get("over", []))
+            if not ov.empty:
+                st.dataframe(ov, hide_index=True, use_container_width=True)
+        with o2:
+            st.markdown("**Biggest under-predictions**")
+            un = pd.DataFrame(latest.get("under", []))
+            if not un.empty:
+                st.dataframe(un, hide_index=True, use_container_width=True)
+
+        st.caption(f"GW{latest_gw} captain pick: **{latest.get('captain_pick', '—')}** scored "
+                   f"{latest.get('captain_actual', 0)} pts; best available return was "
+                   f"{latest.get('best_actual', 0)} pts.")
+
+    st.markdown("#### 🧾 Your manager audit — captain efficiency, bench waste, hits")
+    a1, a2 = st.columns([2, 1])
+    with a1:
+        audit_eid = st.number_input("Entry ID", min_value=0, step=1,
+                                    value=int(st.session_state.get("fpl_entry_id", 0)),
+                                    key="audit_eid")
+    with a2:
+        audit_back = st.slider("Gameweeks to audit", 1, 10, 5, key="audit_back")
+    if st.button("Audit my gameweeks"):
+        if audit_eid > 0 and next_gw:
+            gws = [g for g in range(int(next_gw) - int(audit_back), int(next_gw)) if g > 0]
+            with st.spinner("Reading your picks and results..."):
+                aud = audit_entry(audit_eid, gws)
+            if aud.empty:
+                st.warning("No finished-gameweek picks found for this entry.")
+            else:
+                k1, k2, k3, k4 = st.columns(4)
+                k1.metric("Points scored", int(aud["points"].sum()))
+                k2.metric("Captain pts lost", int(aud["captain_loss"].sum()))
+                k3.metric("Bench pts wasted", int(aud["bench_pts"].sum()))
+                k4.metric("Hit pts spent", int(aud["hits"].sum()))
+                st.line_chart(aud.set_index("gw")[["points", "captain_loss", "bench_pts", "hits"]],
+                              color=[PALETTE[0], PALETTE[5], PALETTE[2], PALETTE[3]])
+                st.dataframe(aud, hide_index=True, use_container_width=True)
+                st.caption("Captain pts lost = best captain available in your XI minus the one you chose. "
+                           "Bench waste = points your bench scored that didn't count. "
+                           "These are the leaks the Captaincy and Chip Planner tabs are built to close.")
+        else:
+            st.warning("Enter your entry ID first.")
+
+    snap = audit_squad_snapshots()
+    if not snap.empty:
+        st.markdown("#### 🤖 Auto deadline squad audit")
+        st.dataframe(snap.round(2), hide_index=True, use_container_width=True)
+        st.caption("What the automated benchmark XI projected versus what those players actually scored.")
+
+st.caption("Data: official FPL API · Models retrain every Sunday 02:00 UTC · Track record snapshots every 6h.")

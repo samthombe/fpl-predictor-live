@@ -1,0 +1,37 @@
+name: Track Record
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Snapshot and score
+        run: python track_record_job.py
+      - name: Commit artifacts
+        run: |
+          git config user.name "FPL-AutoBot"
+          git config user.email "bot@example.com"
+          mkdir -p predictions_history accuracy_history
+          git add predictions_history/ accuracy_history/
+          if git diff --cached --quiet; then
+            echo "No track-record changes."
+          else
+            git commit -m "Track record update $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase origin main || true
+            git push origin main
+          fi
