@@ -1,6 +1,7 @@
 # accuracy.py -- PREDICTION JOURNAL + MODEL SCORECARD + MANAGER AUDIT
 import json
 import logging
+import time
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -27,6 +28,8 @@ log = logging.getLogger(__name__)
 
 _LIVE_CACHE = {}
 _BOOT_CACHE = None
+_BOOT_TS = 0.0
+_BOOT_TTL = 300.0
 
 
 def _get(url):
@@ -36,8 +39,8 @@ def _get(url):
 
 
 def _bootstrap():
-    global _BOOT_CACHE
-    if _BOOT_CACHE is not None:
+    global _BOOT_CACHE, _BOOT_TS
+    if _BOOT_CACHE is not None and (time.time() - _BOOT_TS) < _BOOT_TTL:
         return _BOOT_CACHE
     d = _get(BOOT_URL)
     teams = {int(t["id"]): t.get("short_name") for t in d.get("teams", [])}
@@ -55,6 +58,7 @@ def _bootstrap():
             "data_checked": bool(ev.get("data_checked")),
         }
     _BOOT_CACHE = {"names": names, "name_team": name_team, "events": events, "teams": teams}
+    _BOOT_TS = time.time()
     return _BOOT_CACHE
 
 
@@ -79,7 +83,7 @@ def fetch_names():
 
 
 def event_is_final(gw):
-    """True once FPL marks the GW finished (and preferably data_checked)."""
+    """True once FPL marks the GW finished AND data_checked (bonus confirmed)."""
     try:
         ev = _bootstrap()["events"].get(int(gw))
     except Exception as e:
@@ -140,6 +144,8 @@ def score_gw(gw, pred=None, live=None, final=None):
     if pred is None or pred.empty:
         return None
     live = live if live is not None else fetch_live(gw)
+    if live.empty or int(live["actual_minutes"].sum()) == 0:
+        return None
     m = pred.merge(live, on="id", how="inner")
     if m.empty:
         return None
@@ -152,6 +158,7 @@ def score_gw(gw, pred=None, live=None, final=None):
     res = {
         "gw": int(gw),
         "final": bool(final),
+        "universe": "players available at snapshot time",
         "n": int(len(m)),
         "mae": round(_mae(m["projected_points"], m["actual_points"]), 3),
         "rmse": round(float(np.sqrt(np.mean(err ** 2))), 3),
@@ -185,8 +192,8 @@ def score_gw(gw, pred=None, live=None, final=None):
                         "actual_points", "error", "actual_minutes"] if c in m2.columns]
     res["over"] = m2.nlargest(8, "error")[keep].round(2).to_dict("records")
     res["under"] = m2.nsmallest(8, "error")[keep].round(2).to_dict("records")
-    sc = m[["web_name", "position", "projected_points", "actual_points"]].copy()
-    res["scatter"] = sc.round(2).to_dict("records")
+    res["scatter"] = m[["web_name", "position", "projected_points",
+                        "actual_points"]].round(2).to_dict("records")
     return res
 
 
@@ -206,7 +213,7 @@ def _json_safe(obj):
 
 
 def score_all(fetch=True):
-    """Score snapshots. Re-fetch until FPL marks the GW finished+data_checked."""
+    """Score snapshots; re-fetch until FPL marks the GW finished + data_checked."""
     SCORE_DIR.mkdir(exist_ok=True)
     summaries, details = [], {}
     for gw in list_snapshots():
@@ -230,9 +237,12 @@ def score_all(fetch=True):
                 p.write_text(json.dumps(_json_safe(d), indent=2))
         if d:
             details[int(gw)] = d
-            row = {k: d.get(k) for k in ["gw", "n", "mae", "mae_played", "rmse",
-                                         "bias", "rank_corr", "top20_hit", "mae_form", "mae_ppg",
-                                         "final"]}
+            row = {k: d[k] for k in ["gw", "n", "mae", "rmse", "bias",
+                                     "rank_corr", "top20_hit", "final"] if k in d}
+            row["mae_played"] = d.get("mae_played")
+            for k in ["mae_form", "mae_ppg"]:
+                if k in d:
+                    row[k] = d[k]
             summaries.append(row)
     if not summaries:
         return pd.DataFrame(), {}
@@ -240,15 +250,17 @@ def score_all(fetch=True):
 
 
 def _resolve_armband(picks, amap, active_chip=None):
-    """Effective captain points using FPL multipliers (VC takeover, TC)."""
+    """Effective captain points using FPL multipliers (vice takeover, Triple Captain)."""
     active_chip = (active_chip or "").lower()
     armband = next((p for p in picks if int(p.get("multiplier") or 0) >= 2), None)
     if armband is None:
         armband = next((p for p in picks if p.get("is_captain")), None)
     if armband is None:
         return "?", 0, 0
-
-    names = fetch_names()
+    try:
+        names = fetch_names()
+    except Exception:
+        names = {}
     eid = armband.get("element")
     raw = int(amap.get(eid, 0))
     mult = int(armband.get("multiplier") or 0)
@@ -256,13 +268,11 @@ def _resolve_armband(picks, amap, active_chip=None):
         mult = 3 if active_chip == "3xc" else 2
     capt_pts = raw * mult
     cap_label = names.get(eid, "?")
-
     xi = [p for p in picks if int(p.get("position", 99)) <= 11]
     xi_raw = [int(amap.get(p.get("element"), 0)) for p in xi]
     best_raw = max(xi_raw) if xi_raw else 0
     best_mult = 3 if active_chip == "3xc" else 2
-    best_pts = best_raw * best_mult
-    return cap_label, int(capt_pts), int(best_pts)
+    return cap_label, int(capt_pts), int(best_raw * best_mult)
 
 
 def audit_entry(eid, gws):
@@ -286,7 +296,7 @@ def audit_entry(eid, gws):
         active_chip = (d.get("active_chip") or "") or ""
         capt_name, capt_pts, best_pts = _resolve_armband(picks, amap, active_chip)
 
-        if (active_chip or "").lower() == "bboost":
+        if active_chip.lower() == "bboost":
             bench_pts = 0
         else:
             bench = [p for p in picks if int(p.get("multiplier") or 0) == 0]
@@ -312,7 +322,6 @@ def audit_entry(eid, gws):
 def _lookup_pid(web_name, team, name_team, names):
     if web_name and team and (web_name, team) in name_team:
         return name_team[(web_name, team)]
-    # Unique-name fallback (captain/vice fields are name-only in squad JSON)
     matches = [eid for eid, wn in names.items() if wn == web_name]
     return matches[0] if len(matches) == 1 else None
 
@@ -338,11 +347,12 @@ def audit_squad_snapshots():
         amap = dict(zip(live["id"], live["actual_points"]))
         xi = d.get("xi") or []
         proj = float(d.get("xi_proj_pts") or 0.0)
-        actual = 0.0
+        actual, matched = 0.0, 0
         for r in xi:
             pid = _lookup_pid(r.get("web_name"), r.get("team"), name_team, names)
             if pid is not None:
                 actual += amap.get(pid, 0)
+                matched += 1
         capt = d.get("captain")
         capt_team = next((r.get("team") for r in xi if r.get("web_name") == capt), None)
         capt_pid = _lookup_pid(capt, capt_team, name_team, names)
@@ -350,6 +360,7 @@ def audit_squad_snapshots():
             "gw": gw,
             "XI projected": round(proj, 2),
             "XI actual (no cap)": round(actual, 2),
+            "matched": f"{matched}/{len(xi)}",
             "error": round(proj - actual, 2),
             "captain": capt or "—",
             "captain actual": int(amap.get(capt_pid, 0)) if capt_pid else 0,
