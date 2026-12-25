@@ -24,6 +24,8 @@ HEADERS = {
 PALETTE = ["#00E5A0", "#38BDF8", "#FFB020", "#F472B6",
            "#7CFF4F", "#FF4D6D", "#A78BFA", "#22D3EE"]
 
+LIVE_COLS = ["id", "actual_points", "actual_minutes"]
+
 log = logging.getLogger(__name__)
 
 _LIVE_CACHE = {}
@@ -63,6 +65,7 @@ def _bootstrap():
 
 
 def fetch_live(gw):
+    """Always returns a frame with LIVE_COLS, even when the GW has no data yet."""
     gw = int(gw)
     if gw in _LIVE_CACHE:
         return _LIVE_CACHE[gw]
@@ -73,9 +76,22 @@ def fetch_live(gw):
         rows.append({"id": int(e["id"]),
                      "actual_points": int(s.get("total_points") or 0),
                      "actual_minutes": int(s.get("minutes") or 0)})
-    out = pd.DataFrame(rows)
-    _LIVE_CACHE[gw] = out
+    out = pd.DataFrame(rows, columns=LIVE_COLS)
+    if not out.empty:
+        _LIVE_CACHE[gw] = out
     return out
+
+
+def _live_map(gw):
+    """Returns (amap, live) or (None, None) when the GW has not been played."""
+    try:
+        live = fetch_live(gw)
+    except Exception as e:
+        log.warning("Live fetch failed GW%s: %s", gw, e)
+        return None, None
+    if live.empty or int(live["actual_minutes"].sum()) == 0:
+        return None, None
+    return dict(zip(live["id"], live["actual_points"])), live
 
 
 def fetch_names():
@@ -143,7 +159,10 @@ def score_gw(gw, pred=None, live=None, final=None):
     pred = pred if pred is not None else load_snapshot(gw)
     if pred is None or pred.empty:
         return None
-    live = live if live is not None else fetch_live(gw)
+    if live is None:
+        amap, live = _live_map(gw)
+        if live is None:
+            return None
     if live.empty or int(live["actual_minutes"].sum()) == 0:
         return None
     m = pred.merge(live, on="id", how="inner")
@@ -266,13 +285,11 @@ def _resolve_armband(picks, amap, active_chip=None):
     mult = int(armband.get("multiplier") or 0)
     if mult < 2:
         mult = 3 if active_chip == "3xc" else 2
-    capt_pts = raw * mult
-    cap_label = names.get(eid, "?")
     xi = [p for p in picks if int(p.get("position", 99)) <= 11]
     xi_raw = [int(amap.get(p.get("element"), 0)) for p in xi]
     best_raw = max(xi_raw) if xi_raw else 0
     best_mult = 3 if active_chip == "3xc" else 2
-    return cap_label, int(capt_pts), int(best_raw * best_mult)
+    return names.get(eid, "?"), int(raw * mult), int(best_raw * best_mult)
 
 
 def audit_entry(eid, gws):
@@ -286,14 +303,11 @@ def audit_entry(eid, gws):
         picks = d.get("picks") or []
         if not picks:
             continue
-        try:
-            live = fetch_live(gw)
-        except Exception as e:
-            log.warning("Live fetch failed GW%s: %s", gw, e)
+        amap, _ = _live_map(gw)
+        if amap is None:
             continue
-        amap = dict(zip(live["id"], live["actual_points"]))
         hist = d.get("entry_history") or {}
-        active_chip = (d.get("active_chip") or "") or ""
+        active_chip = d.get("active_chip") or ""
         capt_name, capt_pts, best_pts = _resolve_armband(picks, amap, active_chip)
 
         if active_chip.lower() == "bboost":
@@ -340,11 +354,13 @@ def audit_squad_snapshots():
         try:
             d = json.loads(p.read_text())
             gw = int(d.get("gw"))
-            live = fetch_live(gw)
         except Exception as e:
-            log.warning("Squad snapshot %s skipped: %s", p.name, e)
+            log.warning("Squad snapshot %s unreadable: %s", p.name, e)
             continue
-        amap = dict(zip(live["id"], live["actual_points"]))
+        amap, _ = _live_map(gw)
+        if amap is None:
+            log.info("Squad snapshot GW%s skipped: no results yet", gw)
+            continue
         xi = d.get("xi") or []
         proj = float(d.get("xi_proj_pts") or 0.0)
         actual, matched = 0.0, 0
