@@ -1,0 +1,167 @@
+{
+  "gw": 17,
+  "deadline_time": "2026-12-26T11:00:00+00:00",
+  "generated_at": "2026-12-25T05:27:16.037269+00:00",
+  "hours_before_deadline": 29.55,
+  "budget": 100.0,
+  "squad_proj_pts": 99.0,
+  "xi_proj_pts": 76.1,
+  "cost": 96.4,
+  "captain": "B.Fernandes",
+  "vice": "De Cuyper",
+  "differential": "Manzambi",
+  "xi": [
+    {
+      "web_name": "Verbruggen",
+      "position": "GK",
+      "team": "BHA",
+      "price_m": 5.0,
+      "projected_points": 7.091,
+      "predicted_floor": 4.964,
+      "predicted_ceiling": 9.218,
+      "selected_by_percent": 28.7
+    },
+    {
+      "web_name": "De Cuyper",
+      "position": "DEF",
+      "team": "BHA",
+      "price_m": 5.8,
+      "projected_points": 8.12,
+      "predicted_floor": 5.684,
+      "predicted_ceiling": 10.556,
+      "selected_by_percent": 55.3
+    },
+    {
+      "web_name": "Vuskovic",
+      "position": "DEF",
+      "team": "BHA",
+      "price_m": 5.6,
+      "projected_points": 6.835,
+      "predicted_floor": 4.784,
+      "predicted_ceiling": 8.885,
+      "selected_by_percent": 14.9
+    },
+    {
+      "web_name": "Muharemovi\u0107",
+      "position": "DEF",
+      "team": "LEE",
+      "price_m": 5.5,
+      "projected_points": 6.055,
+      "predicted_floor": 4.239,
+      "predicted_ceiling": 7.872,
+      "selected_by_percent": 15.5
+    },
+    {
+      "web_name": "White",
+      "position": "DEF",
+      "team": "ARS",
+      "price_m": 5.2,
+      "projected_points": 5.923,
+      "predicted_floor": 4.146,
+      "predicted_ceiling": 7.7,
+      "selected_by_percent": 3.7
+    },
+    {
+      "web_name": "B.Fernandes",
+      "position": "MID",
+      "team": "MUN",
+      "price_m": 11.7,
+      "projected_points": 8.324,
+      "predicted_floor": 5.827,
+      "predicted_ceiling": 10.822,
+      "selected_by_percent": 20.7
+    },
+    {
+      "web_name": "Barnes",
+      "position": "MID",
+      "team": "NEW",
+      "price_m": 6.6,
+      "projected_points": 7.301,
+      "predicted_floor": 5.111,
+      "predicted_ceiling": 9.492,
+      "selected_by_percent": 24.9
+    },
+    {
+      "web_name": "Manzambi",
+      "position": "MID",
+      "team": "AVL",
+      "price_m": 6.2,
+      "projected_points": 6.904,
+      "predicted_floor": 4.832,
+      "predicted_ceiling": 8.975,
+      "selected_by_percent": 8.7
+    },
+    {
+      "web_name": "O.Dango",
+      "position": "MID",
+      "team": "BRE",
+      "price_m": 6.4,
+      "projected_points": 6.824,
+      "predicted_floor": 4.777,
+      "predicted_ceiling": 8.872,
+      "selected_by_percent": 4.9
+    },
+    {
+      "web_name": "Wirtz",
+      "position": "MID",
+      "team": "LIV",
+      "price_m": 8.1,
+      "projected_points": 6.382,
+      "predicted_floor": 4.467,
+      "predicted_ceiling": 8.296,
+      "selected_by_percent": 37.3
+    },
+    {
+      "web_name": "N.Jackson",
+      "position": "FWD",
+      "team": "AVL",
+      "price_m": 7.0,
+      "projected_points": 6.338,
+      "predicted_floor": 4.437,
+      "predicted_ceiling": 8.239,
+      "selected_by_percent": 30.0
+    }
+  ],
+  "bench": [
+    {
+      "web_name": "Trafford",
+      "position": "GK",
+      "team": "LEE",
+      "price_m": 5.2,
+      "projected_points": 5.867,
+      "predicted_floor": 4.107,
+      "predicted_ceiling": 7.627,
+      "selected_by_percent": 11.3
+    },
+    {
+      "web_name": "Bogle",
+      "position": "DEF",
+      "team": "LEE",
+      "price_m": 4.9,
+      "projected_points": 5.83,
+      "predicted_floor": 4.081,
+      "predicted_ceiling": 7.58,
+      "selected_by_percent": 12.3
+    },
+    {
+      "web_name": "Barry",
+      "position": "FWD",
+      "team": "EVE",
+      "price_m": 5.7,
+      "projected_points": 5.704,
+      "predicted_floor": 3.993,
+      "predicted_ceiling": 7.415,
+      "selected_by_percent": 11.5
+    },
+    {
+      "web_name": "Havertz",
+      "position": "FWD",
+      "team": "ARS",
+      "price_m": 7.5,
+      "projected_points": 5.505,
+      "predicted_floor": 3.853,
+      "predicted_ceiling": 7.156,
+      "selected_by_percent": 7.2
+    }
+  ]
+}
