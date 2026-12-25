@@ -1,8 +1,8 @@
 {
   "gw": 17,
   "deadline_time": "2026-12-26T11:00:00+00:00",
-  "generated_at": "2026-12-25T13:13:19.999536+00:00",
-  "hours_before_deadline": 21.78,
+  "generated_at": "2026-12-25T19:36:16.352423+00:00",
+  "hours_before_deadline": 15.4,
   "budget": 100.0,
   "squad_proj_pts": 99.0,
   "xi_proj_pts": 76.1,
@@ -29,7 +29,7 @@
       "projected_points": 8.12,
       "predicted_floor": 5.684,
       "predicted_ceiling": 10.556,
-      "selected_by_percent": 55.4
+      "selected_by_percent": 55.5
     },
     {
       "web_name": "Vuskovic",
@@ -69,7 +69,7 @@
       "projected_points": 8.324,
       "predicted_floor": 5.827,
       "predicted_ceiling": 10.822,
-      "selected_by_percent": 20.8
+      "selected_by_percent": 21.0
     },
     {
       "web_name": "Barnes",
@@ -99,7 +99,7 @@
       "projected_points": 6.824,
       "predicted_floor": 4.777,
       "predicted_ceiling": 8.872,
-      "selected_by_percent": 5.1
+      "selected_by_percent": 5.4
     },
     {
       "web_name": "Wirtz",
@@ -109,7 +109,7 @@
       "projected_points": 6.382,
       "predicted_floor": 4.467,
       "predicted_ceiling": 8.296,
-      "selected_by_percent": 37.3
+      "selected_by_percent": 37.2
     },
     {
       "web_name": "N.Jackson",
@@ -119,7 +119,7 @@
       "projected_points": 6.338,
       "predicted_floor": 4.437,
       "predicted_ceiling": 8.239,
-      "selected_by_percent": 29.9
+      "selected_by_percent": 29.7
     }
   ],
   "bench": [
@@ -151,7 +151,7 @@
       "projected_points": 5.704,
       "predicted_floor": 3.993,
       "predicted_ceiling": 7.415,
-      "selected_by_percent": 11.5
+      "selected_by_percent": 11.6
     },
     {
       "web_name": "Havertz",
@@ -161,7 +161,7 @@
       "projected_points": 5.505,
       "predicted_floor": 3.853,
       "predicted_ceiling": 7.156,
-      "selected_by_percent": 7.2
+      "selected_by_percent": 7.3
     }
   ]
 }
