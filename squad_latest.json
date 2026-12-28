@@ -1,167 +1,167 @@
 {
-  "gw": 17,
-  "deadline_time": "2026-12-26T11:00:00+00:00",
-  "generated_at": "2026-12-26T04:54:49.930926+00:00",
-  "hours_before_deadline": 6.09,
+  "gw": 18,
+  "deadline_time": "2026-12-29T18:00:00+00:00",
+  "generated_at": "2026-12-28T15:45:59.900756+00:00",
+  "hours_before_deadline": 26.23,
   "budget": 100.0,
-  "squad_proj_pts": 99.0,
-  "xi_proj_pts": 76.1,
-  "cost": 96.4,
+  "squad_proj_pts": 99.44,
+  "xi_proj_pts": 76.4,
+  "cost": 96.8,
   "captain": "B.Fernandes",
-  "vice": "De Cuyper",
-  "differential": "Manzambi",
+  "vice": "Barnes",
+  "differential": "Havertz",
   "xi": [
     {
       "web_name": "Verbruggen",
       "position": "GK",
       "team": "BHA",
       "price_m": 5.0,
-      "projected_points": 7.091,
-      "predicted_floor": 4.964,
-      "predicted_ceiling": 9.218,
-      "selected_by_percent": 28.9
+      "projected_points": 6.8,
+      "predicted_floor": 4.76,
+      "predicted_ceiling": 8.84,
+      "selected_by_percent": 29.2
     },
     {
       "web_name": "De Cuyper",
       "position": "DEF",
       "team": "BHA",
       "price_m": 5.8,
-      "projected_points": 8.12,
-      "predicted_floor": 5.684,
-      "predicted_ceiling": 10.556,
-      "selected_by_percent": 55.7
+      "projected_points": 8.153,
+      "predicted_floor": 5.707,
+      "predicted_ceiling": 10.599,
+      "selected_by_percent": 56.2
     },
     {
       "web_name": "Vuskovic",
       "position": "DEF",
       "team": "BHA",
       "price_m": 5.6,
-      "projected_points": 6.835,
-      "predicted_floor": 4.784,
-      "predicted_ceiling": 8.885,
-      "selected_by_percent": 15.0
+      "projected_points": 6.813,
+      "predicted_floor": 4.769,
+      "predicted_ceiling": 8.857,
+      "selected_by_percent": 15.3
     },
     {
-      "web_name": "Muharemovi\u0107",
+      "web_name": "Hill",
       "position": "DEF",
-      "team": "LEE",
-      "price_m": 5.5,
-      "projected_points": 6.055,
-      "predicted_floor": 4.239,
-      "predicted_ceiling": 7.872,
-      "selected_by_percent": 15.6
-    },
-    {
-      "web_name": "White",
-      "position": "DEF",
-      "team": "ARS",
-      "price_m": 5.2,
-      "projected_points": 5.923,
-      "predicted_floor": 4.146,
-      "predicted_ceiling": 7.7,
-      "selected_by_percent": 3.9
+      "team": "BOU",
+      "price_m": 6.0,
+      "projected_points": 6.097,
+      "predicted_floor": 4.268,
+      "predicted_ceiling": 7.926,
+      "selected_by_percent": 13.6
     },
     {
       "web_name": "B.Fernandes",
       "position": "MID",
       "team": "MUN",
       "price_m": 11.7,
-      "projected_points": 8.324,
-      "predicted_floor": 5.827,
-      "predicted_ceiling": 10.822,
-      "selected_by_percent": 21.2
+      "projected_points": 8.524,
+      "predicted_floor": 5.967,
+      "predicted_ceiling": 11.082,
+      "selected_by_percent": 21.7
     },
     {
       "web_name": "Barnes",
       "position": "MID",
       "team": "NEW",
-      "price_m": 6.6,
-      "projected_points": 7.301,
-      "predicted_floor": 5.111,
-      "predicted_ceiling": 9.492,
-      "selected_by_percent": 24.9
+      "price_m": 6.7,
+      "projected_points": 8.297,
+      "predicted_floor": 5.808,
+      "predicted_ceiling": 10.786,
+      "selected_by_percent": 27.3
     },
     {
       "web_name": "Manzambi",
       "position": "MID",
       "team": "AVL",
-      "price_m": 6.2,
-      "projected_points": 6.904,
-      "predicted_floor": 4.832,
-      "predicted_ceiling": 8.975,
-      "selected_by_percent": 8.9
+      "price_m": 6.3,
+      "projected_points": 6.625,
+      "predicted_floor": 4.638,
+      "predicted_ceiling": 8.613,
+      "selected_by_percent": 10.8
     },
     {
-      "web_name": "O.Dango",
+      "web_name": "\u00d8degaard",
       "position": "MID",
-      "team": "BRE",
-      "price_m": 6.4,
-      "projected_points": 6.824,
-      "predicted_floor": 4.777,
-      "predicted_ceiling": 8.872,
-      "selected_by_percent": 5.9
+      "team": "ARS",
+      "price_m": 6.8,
+      "projected_points": 6.036,
+      "predicted_floor": 4.225,
+      "predicted_ceiling": 7.847,
+      "selected_by_percent": 21.0
     },
     {
-      "web_name": "Wirtz",
-      "position": "MID",
-      "team": "LIV",
-      "price_m": 8.1,
-      "projected_points": 6.382,
-      "predicted_floor": 4.467,
-      "predicted_ceiling": 8.296,
-      "selected_by_percent": 37.2
+      "web_name": "Calvert-Lewin",
+      "position": "FWD",
+      "team": "LEE",
+      "price_m": 6.5,
+      "projected_points": 6.58,
+      "predicted_floor": 4.606,
+      "predicted_ceiling": 8.554,
+      "selected_by_percent": 30.4
     },
     {
       "web_name": "N.Jackson",
       "position": "FWD",
       "team": "AVL",
       "price_m": 7.0,
-      "projected_points": 6.338,
-      "predicted_floor": 4.437,
-      "predicted_ceiling": 8.239,
-      "selected_by_percent": 29.3
-    }
-  ],
-  "bench": [
-    {
-      "web_name": "Trafford",
-      "position": "GK",
-      "team": "LEE",
-      "price_m": 5.2,
-      "projected_points": 5.867,
-      "predicted_floor": 4.107,
-      "predicted_ceiling": 7.627,
-      "selected_by_percent": 11.3
-    },
-    {
-      "web_name": "Bogle",
-      "position": "DEF",
-      "team": "LEE",
-      "price_m": 4.9,
-      "projected_points": 5.83,
-      "predicted_floor": 4.081,
-      "predicted_ceiling": 7.58,
-      "selected_by_percent": 12.3
-    },
-    {
-      "web_name": "Barry",
-      "position": "FWD",
-      "team": "EVE",
-      "price_m": 5.7,
-      "projected_points": 5.704,
-      "predicted_floor": 3.993,
-      "predicted_ceiling": 7.415,
-      "selected_by_percent": 11.7
+      "projected_points": 6.384,
+      "predicted_floor": 4.469,
+      "predicted_ceiling": 8.299,
+      "selected_by_percent": 29.7
     },
     {
       "web_name": "Havertz",
       "position": "FWD",
       "team": "ARS",
       "price_m": 7.5,
-      "projected_points": 5.505,
-      "predicted_floor": 3.853,
-      "predicted_ceiling": 7.156,
-      "selected_by_percent": 7.4
+      "projected_points": 6.089,
+      "predicted_floor": 4.262,
+      "predicted_ceiling": 7.916,
+      "selected_by_percent": 7.9
+    }
+  ],
+  "bench": [
+    {
+      "web_name": "Tzolakis",
+      "position": "GK",
+      "team": "HUL",
+      "price_m": 4.7,
+      "projected_points": 5.533,
+      "predicted_floor": 3.873,
+      "predicted_ceiling": 7.193,
+      "selected_by_percent": 15.2
+    },
+    {
+      "web_name": "Hall",
+      "position": "DEF",
+      "team": "NEW",
+      "price_m": 5.2,
+      "projected_points": 5.886,
+      "predicted_floor": 4.12,
+      "predicted_ceiling": 7.652,
+      "selected_by_percent": 18.4
+    },
+    {
+      "web_name": "O'Nien",
+      "position": "DEF",
+      "team": "SUN",
+      "price_m": 3.9,
+      "projected_points": 5.777,
+      "predicted_floor": 4.044,
+      "predicted_ceiling": 7.511,
+      "selected_by_percent": 3.2
+    },
+    {
+      "web_name": "Wirtz",
+      "position": "MID",
+      "team": "LIV",
+      "price_m": 8.1,
+      "projected_points": 5.849,
+      "predicted_floor": 4.094,
+      "predicted_ceiling": 7.604,
+      "selected_by_percent": 36.0
     }
   ]
 }
