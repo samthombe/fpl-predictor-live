@@ -1,8 +1,8 @@
 {
   "gw": 18,
   "deadline_time": "2026-12-29T18:00:00+00:00",
-  "generated_at": "2026-12-29T00:29:37.063562+00:00",
-  "hours_before_deadline": 17.51,
+  "generated_at": "2026-12-29T09:12:06.623060+00:00",
+  "hours_before_deadline": 8.8,
   "budget": 100.0,
   "squad_proj_pts": 99.62,
   "xi_proj_pts": 76.57,
@@ -19,7 +19,7 @@
       "projected_points": 6.8,
       "predicted_floor": 4.76,
       "predicted_ceiling": 8.84,
-      "selected_by_percent": 29.1
+      "selected_by_percent": 29.0
     },
     {
       "web_name": "De Cuyper",
@@ -59,7 +59,7 @@
       "projected_points": 8.524,
       "predicted_floor": 5.967,
       "predicted_ceiling": 11.082,
-      "selected_by_percent": 22.1
+      "selected_by_percent": 22.5
     },
     {
       "web_name": "Barnes",
@@ -69,7 +69,7 @@
       "projected_points": 8.297,
       "predicted_floor": 5.808,
       "predicted_ceiling": 10.786,
-      "selected_by_percent": 27.9
+      "selected_by_percent": 28.2
     },
     {
       "web_name": "Manzambi",
@@ -79,7 +79,7 @@
       "projected_points": 6.451,
       "predicted_floor": 4.515,
       "predicted_ceiling": 8.386,
-      "selected_by_percent": 11.1
+      "selected_by_percent": 11.3
     },
     {
       "web_name": "\u00d8degaard",
@@ -89,7 +89,7 @@
       "projected_points": 6.036,
       "predicted_floor": 4.225,
       "predicted_ceiling": 7.847,
-      "selected_by_percent": 21.2
+      "selected_by_percent": 21.4
     },
     {
       "web_name": "N.Jackson",
@@ -109,7 +109,7 @@
       "projected_points": 6.58,
       "predicted_floor": 4.606,
       "predicted_ceiling": 8.554,
-      "selected_by_percent": 30.5
+      "selected_by_percent": 30.6
     },
     {
       "web_name": "Havertz",
@@ -119,7 +119,7 @@
       "projected_points": 6.089,
       "predicted_floor": 4.262,
       "predicted_ceiling": 7.916,
-      "selected_by_percent": 8.1
+      "selected_by_percent": 8.3
     }
   ],
   "bench": [
@@ -131,7 +131,7 @@
       "projected_points": 5.533,
       "predicted_floor": 3.873,
       "predicted_ceiling": 7.193,
-      "selected_by_percent": 15.3
+      "selected_by_percent": 15.4
     },
     {
       "web_name": "Hall",
@@ -141,7 +141,7 @@
       "projected_points": 5.886,
       "predicted_floor": 4.12,
       "predicted_ceiling": 7.652,
-      "selected_by_percent": 18.6
+      "selected_by_percent": 18.8
     },
     {
       "web_name": "O'Nien",
@@ -161,7 +161,7 @@
       "projected_points": 5.849,
       "predicted_floor": 4.094,
       "predicted_ceiling": 7.604,
-      "selected_by_percent": 35.3
+      "selected_by_percent": 34.9
     }
   ]
 }
