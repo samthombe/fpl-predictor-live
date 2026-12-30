@@ -3,58 +3,40 @@
   "final": false,
   "universe": "players available at snapshot time",
   "n": 506,
-  "mae": 1.849,
-  "rmse": 2.722,
-  "bias": 1.352,
-  "mae_played": 2.537,
-  "rank_corr": 0.256,
-  "mae_form": 1.728,
-  "mae_ppg": 2.027,
-  "top20_hit": 0.05,
+  "mae": 1.642,
+  "rmse": 2.687,
+  "bias": 0.063,
+  "mae_played": 2.361,
+  "rank_corr": 0.611,
+  "mae_form": 1.637,
+  "mae_ppg": 1.785,
+  "top20_hit": 0.2,
   "captain_pick": "Haaland",
   "captain_actual": 2,
-  "best_actual": 14,
+  "best_actual": 17,
   "by_position": [
     {
       "position": "DEF",
-      "mae": 2.095,
+      "mae": 1.996,
       "n": 166
     },
     {
       "position": "FWD",
-      "mae": 1.773,
+      "mae": 1.298,
       "n": 51
     },
     {
       "position": "GK",
-      "mae": 1.304,
+      "mae": 0.91,
       "n": 62
     },
     {
       "position": "MID",
-      "mae": 1.835,
+      "mae": 1.659,
       "n": 227
     }
   ],
   "over": [
-    {
-      "web_name": "B.Fernandes",
-      "position": "MID",
-      "team": "MUN",
-      "projected_points": 8.52,
-      "actual_points": 0,
-      "error": 8.52,
-      "actual_minutes": 0
-    },
-    {
-      "web_name": "Barnes",
-      "position": "MID",
-      "team": "NEW",
-      "projected_points": 8.3,
-      "actual_points": 0,
-      "error": 8.3,
-      "actual_minutes": 0
-    },
     {
       "web_name": "Haaland",
       "position": "FWD",
@@ -65,13 +47,13 @@
       "actual_minutes": 90
     },
     {
-      "web_name": "N.Jackson",
-      "position": "FWD",
+      "web_name": "Mings",
+      "position": "DEF",
       "team": "AVL",
-      "projected_points": 6.73,
-      "actual_points": 0,
-      "error": 6.73,
-      "actual_minutes": 0
+      "projected_points": 2.61,
+      "actual_points": -4,
+      "error": 6.61,
+      "actual_minutes": 39
     },
     {
       "web_name": "De Cuyper",
@@ -92,21 +74,39 @@
       "actual_minutes": 90
     },
     {
-      "web_name": "Manzambi",
-      "position": "MID",
-      "team": "AVL",
-      "projected_points": 6.45,
+      "web_name": "Hill",
+      "position": "DEF",
+      "team": "BOU",
+      "projected_points": 6.2,
       "actual_points": 0,
-      "error": 6.45,
-      "actual_minutes": 0
+      "error": 6.2,
+      "actual_minutes": 44
     },
     {
-      "web_name": "Hume",
+      "web_name": "O'Nien",
       "position": "DEF",
       "team": "SUN",
-      "projected_points": 6.29,
+      "projected_points": 6.01,
       "actual_points": 0,
-      "error": 6.29,
+      "error": 6.01,
+      "actual_minutes": 90
+    },
+    {
+      "web_name": "Tzolakis",
+      "position": "GK",
+      "team": "HUL",
+      "projected_points": 5.91,
+      "actual_points": 0,
+      "error": 5.91,
+      "actual_minutes": 90
+    },
+    {
+      "web_name": "White",
+      "position": "DEF",
+      "team": "ARS",
+      "projected_points": 5.32,
+      "actual_points": 0,
+      "error": 5.32,
       "actual_minutes": 0
     }
   ],
@@ -121,66 +121,66 @@
       "actual_minutes": 29
     },
     {
-      "web_name": "Rulli",
-      "position": "GK",
-      "team": "MCI",
-      "projected_points": 0.0,
-      "actual_points": 10,
-      "error": -10.0,
-      "actual_minutes": 90
-    },
-    {
-      "web_name": "Elvedi",
-      "position": "DEF",
-      "team": "LEE",
-      "projected_points": 4.9,
-      "actual_points": 14,
-      "error": -9.1,
-      "actual_minutes": 78
-    },
-    {
-      "web_name": "Longstaff",
+      "web_name": "Rogers",
       "position": "MID",
-      "team": "LEE",
-      "projected_points": 2.39,
-      "actual_points": 11,
-      "error": -8.61,
+      "team": "CHE",
+      "projected_points": 5.71,
+      "actual_points": 17,
+      "error": -11.29,
       "actual_minutes": 90
     },
     {
-      "web_name": "Justin",
-      "position": "DEF",
-      "team": "LEE",
-      "projected_points": 4.39,
-      "actual_points": 12,
-      "error": -7.61,
-      "actual_minutes": 66
-    },
-    {
-      "web_name": "Gu\u00e9hi",
-      "position": "DEF",
-      "team": "MCI",
-      "projected_points": 3.83,
-      "actual_points": 10,
-      "error": -6.17,
+      "web_name": "Rashford",
+      "position": "MID",
+      "team": "MUN",
+      "projected_points": 3.23,
+      "actual_points": 14,
+      "error": -10.77,
       "actual_minutes": 90
     },
     {
-      "web_name": "Rodon",
-      "position": "DEF",
-      "team": "LEE",
-      "projected_points": 0.46,
-      "actual_points": 6,
-      "error": -5.54,
+      "web_name": "Thiago",
+      "position": "FWD",
+      "team": "BRE",
+      "projected_points": 4.6,
+      "actual_points": 15,
+      "error": -10.4,
       "actual_minutes": 90
     },
     {
-      "web_name": "Tarkowski",
-      "position": "DEF",
-      "team": "EVE",
-      "projected_points": 2.94,
-      "actual_points": 8,
-      "error": -5.06,
+      "web_name": "Wirtz",
+      "position": "MID",
+      "team": "LIV",
+      "projected_points": 5.66,
+      "actual_points": 16,
+      "error": -10.34,
+      "actual_minutes": 90
+    },
+    {
+      "web_name": "McGinn",
+      "position": "MID",
+      "team": "AVL",
+      "projected_points": 3.71,
+      "actual_points": 14,
+      "error": -10.29,
+      "actual_minutes": 90
+    },
+    {
+      "web_name": "Caicedo",
+      "position": "MID",
+      "team": "CHE",
+      "projected_points": 4.93,
+      "actual_points": 15,
+      "error": -10.07,
+      "actual_minutes": 83
+    },
+    {
+      "web_name": "Kluivert",
+      "position": "MID",
+      "team": "BOU",
+      "projected_points": 3.94,
+      "actual_points": 14,
+      "error": -10.06,
       "actual_minutes": 90
     }
   ],
@@ -201,13 +201,13 @@
       "web_name": "B.Fernandes",
       "position": "MID",
       "projected_points": 8.52,
-      "actual_points": 0
+      "actual_points": 10
     },
     {
       "web_name": "Barnes",
       "position": "MID",
       "projected_points": 8.3,
-      "actual_points": 0
+      "actual_points": 15
     },
     {
       "web_name": "Vuskovic",
@@ -237,7 +237,7 @@
       "web_name": "N.Jackson",
       "position": "FWD",
       "projected_points": 6.73,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Calvert-Lewin",
@@ -249,13 +249,13 @@
       "web_name": "Manzambi",
       "position": "MID",
       "projected_points": 6.45,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "Hume",
       "position": "DEF",
       "projected_points": 6.29,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Hill",
@@ -267,13 +267,13 @@
       "web_name": "Havertz",
       "position": "FWD",
       "projected_points": 6.09,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "\u00d8degaard",
       "position": "MID",
       "projected_points": 6.04,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "O'Nien",
@@ -297,31 +297,31 @@
       "web_name": "Silva",
       "position": "DEF",
       "projected_points": 5.74,
-      "actual_points": 0
+      "actual_points": 9
     },
     {
       "web_name": "Rogers",
       "position": "MID",
       "projected_points": 5.71,
-      "actual_points": 0
+      "actual_points": 17
     },
     {
       "web_name": "Wirtz",
       "position": "MID",
       "projected_points": 5.66,
-      "actual_points": 0
+      "actual_points": 16
     },
     {
       "web_name": "Mukiele",
       "position": "DEF",
       "projected_points": 5.61,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Neto",
       "position": "MID",
       "projected_points": 5.57,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Bogle",
@@ -333,7 +333,7 @@
       "web_name": "O.Dango",
       "position": "MID",
       "projected_points": 5.51,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Ajayi",
@@ -345,19 +345,19 @@
       "web_name": "Hall",
       "position": "DEF",
       "projected_points": 5.44,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Gabriel",
       "position": "DEF",
       "projected_points": 5.37,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Yeremy",
       "position": "MID",
       "projected_points": 5.35,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "White",
@@ -381,7 +381,7 @@
       "web_name": "Van den Berg",
       "position": "DEF",
       "projected_points": 5.28,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "Boscagli",
@@ -393,13 +393,13 @@
       "web_name": "Rudoni",
       "position": "MID",
       "projected_points": 5.21,
-      "actual_points": 0
+      "actual_points": 9
     },
     {
       "web_name": "Palmer",
       "position": "MID",
       "projected_points": 5.19,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Kostoulas",
@@ -411,13 +411,13 @@
       "web_name": "Jo\u00e3o Pedro",
       "position": "FWD",
       "projected_points": 5.02,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "Lewis-Potter",
       "position": "MID",
       "projected_points": 4.99,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Barry",
@@ -429,13 +429,13 @@
       "web_name": "Caicedo",
       "position": "MID",
       "projected_points": 4.93,
-      "actual_points": 0
+      "actual_points": 15
     },
     {
       "web_name": "Gibbs-White",
       "position": "MID",
       "projected_points": 4.92,
-      "actual_points": 0
+      "actual_points": 8
     },
     {
       "web_name": "Egan",
@@ -459,7 +459,7 @@
       "web_name": "Szoboszlai",
       "position": "MID",
       "projected_points": 4.89,
-      "actual_points": 0
+      "actual_points": 11
     },
     {
       "web_name": "Gvardiol",
@@ -471,37 +471,37 @@
       "web_name": "Tavernier",
       "position": "MID",
       "projected_points": 4.85,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Mbeumo",
       "position": "MID",
       "projected_points": 4.85,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "J.Murphy",
       "position": "MID",
       "projected_points": 4.83,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Ajer",
       "position": "DEF",
       "projected_points": 4.68,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Isak",
       "position": "FWD",
       "projected_points": 4.62,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Thiago",
       "position": "FWD",
       "projected_points": 4.6,
-      "actual_points": 0
+      "actual_points": 15
     },
     {
       "web_name": "Doku",
@@ -513,19 +513,19 @@
       "web_name": "Ndoye",
       "position": "MID",
       "projected_points": 4.59,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Anthony",
       "position": "MID",
       "projected_points": 4.58,
-      "actual_points": 0
+      "actual_points": 8
     },
     {
       "web_name": "Delap",
       "position": "FWD",
       "projected_points": 4.58,
-      "actual_points": 0
+      "actual_points": 7
     },
     {
       "web_name": "Mendy",
@@ -537,7 +537,7 @@
       "web_name": "Evanilson",
       "position": "FWD",
       "projected_points": 4.58,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Gakpo",
@@ -555,25 +555,25 @@
       "web_name": "Kayode",
       "position": "DEF",
       "projected_points": 4.54,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Jacquet",
       "position": "DEF",
       "projected_points": 4.52,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Suzuki",
       "position": "GK",
       "projected_points": 4.47,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Alysson",
       "position": "MID",
       "projected_points": 4.4,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Justin",
@@ -585,7 +585,7 @@
       "web_name": "Rice",
       "position": "MID",
       "projected_points": 4.32,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Belloumi",
@@ -603,37 +603,37 @@
       "web_name": "Roefs",
       "position": "GK",
       "projected_points": 4.27,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Tielemans",
       "position": "MID",
       "projected_points": 4.27,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Thomas-Asante",
       "position": "FWD",
       "projected_points": 4.22,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Kelleher",
       "position": "GK",
       "projected_points": 4.22,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Raya",
       "position": "GK",
       "projected_points": 4.17,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Danso",
       "position": "DEF",
       "projected_points": 4.15,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Kinsky",
@@ -645,7 +645,7 @@
       "web_name": "Maatsen",
       "position": "DEF",
       "projected_points": 4.14,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Branthwaite",
@@ -663,7 +663,7 @@
       "web_name": "A.Becker",
       "position": "GK",
       "projected_points": 4.1,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Struijk",
@@ -681,19 +681,19 @@
       "web_name": "Adams",
       "position": "MID",
       "projected_points": 4.02,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "Araujo",
       "position": "DEF",
       "projected_points": 4.02,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Kamada",
       "position": "MID",
       "projected_points": 4.0,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Burn",
@@ -705,19 +705,19 @@
       "web_name": "Kluivert",
       "position": "MID",
       "projected_points": 3.94,
-      "actual_points": 0
+      "actual_points": 14
     },
     {
       "web_name": "Tzolis",
       "position": "MID",
       "projected_points": 3.92,
-      "actual_points": 0
+      "actual_points": 10
     },
     {
       "web_name": "Reinildo",
       "position": "DEF",
       "projected_points": 3.89,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Cunha",
@@ -741,13 +741,13 @@
       "web_name": "Bruno G.",
       "position": "MID",
       "projected_points": 3.8,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "Mac Allister",
       "position": "MID",
       "projected_points": 3.79,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Calafiori",
@@ -771,13 +771,13 @@
       "web_name": "Janelt",
       "position": "MID",
       "projected_points": 3.74,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "Murillo",
       "position": "DEF",
       "projected_points": 3.73,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Ayari",
@@ -789,37 +789,37 @@
       "web_name": "McGinn",
       "position": "MID",
       "projected_points": 3.71,
-      "actual_points": 0
+      "actual_points": 14
     },
     {
       "web_name": "Ahoka",
       "position": "MID",
       "projected_points": 3.7,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Konsa",
       "position": "DEF",
       "projected_points": 3.67,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Sadiki",
       "position": "MID",
       "projected_points": 3.67,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Disasi",
       "position": "DEF",
       "projected_points": 3.65,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Horn\u00ed\u010dek",
       "position": "GK",
       "projected_points": 3.64,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Hinshelwood",
@@ -831,49 +831,49 @@
       "web_name": "Thomas",
       "position": "DEF",
       "projected_points": 3.63,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Mainoo",
       "position": "MID",
       "projected_points": 3.59,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "Colwill",
       "position": "DEF",
       "projected_points": 3.57,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Petrovi\u0107",
       "position": "GK",
       "projected_points": 3.57,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Florentino",
       "position": "MID",
       "projected_points": 3.52,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Sakamoto",
       "position": "MID",
       "projected_points": 3.51,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Acheampong",
       "position": "DEF",
       "projected_points": 3.51,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Thiaw",
       "position": "DEF",
       "projected_points": 3.46,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "Garner",
@@ -891,13 +891,13 @@
       "web_name": "Isidor",
       "position": "FWD",
       "projected_points": 3.43,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Fernandez-Pardo",
       "position": "FWD",
       "projected_points": 3.4,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Mfuni",
@@ -909,7 +909,7 @@
       "web_name": "Buend\u00eda",
       "position": "MID",
       "projected_points": 3.39,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Van de Ven",
@@ -921,19 +921,19 @@
       "web_name": "Scott",
       "position": "MID",
       "projected_points": 3.34,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Harwood-Bellis",
       "position": "DEF",
       "projected_points": 3.34,
-      "actual_points": 0
+      "actual_points": -1
     },
     {
       "web_name": "Shaw",
       "position": "DEF",
       "projected_points": 3.31,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "Donnarumma",
@@ -945,7 +945,7 @@
       "web_name": "Torp",
       "position": "MID",
       "projected_points": 3.29,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Robertson",
@@ -963,13 +963,13 @@
       "web_name": "Rashford",
       "position": "MID",
       "projected_points": 3.23,
-      "actual_points": 0
+      "actual_points": 14
     },
     {
       "web_name": "Madueke",
       "position": "MID",
       "projected_points": 3.22,
-      "actual_points": 0
+      "actual_points": 7
     },
     {
       "web_name": "Andr\u00e9s",
@@ -981,19 +981,19 @@
       "web_name": "Ouattara",
       "position": "DEF",
       "projected_points": 3.17,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Damsgaard",
       "position": "MID",
       "projected_points": 3.12,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Martinez",
       "position": "GK",
       "projected_points": 3.12,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Diomande",
@@ -1011,7 +1011,7 @@
       "web_name": "Enciso",
       "position": "MID",
       "projected_points": 3.09,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Matheus N.",
@@ -1023,19 +1023,19 @@
       "web_name": "M.Sangar\u00e9",
       "position": "MID",
       "projected_points": 3.07,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Muniz",
       "position": "FWD",
       "projected_points": 3.06,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Schlager",
       "position": "MID",
       "projected_points": 3.06,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Gudmundsson",
@@ -1047,7 +1047,7 @@
       "web_name": "Rayan",
       "position": "MID",
       "projected_points": 3.04,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Semenyo",
@@ -1071,19 +1071,19 @@
       "web_name": "Schade",
       "position": "MID",
       "projected_points": 2.99,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "N.Gonzalez",
       "position": "MID",
       "projected_points": 2.99,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "L.Miley",
       "position": "MID",
       "projected_points": 2.97,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "O'Shea",
@@ -1107,19 +1107,19 @@
       "web_name": "Wharton",
       "position": "MID",
       "projected_points": 2.93,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Pinnock",
       "position": "DEF",
       "projected_points": 2.92,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Iwobi",
       "position": "MID",
       "projected_points": 2.91,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Slater",
@@ -1131,37 +1131,37 @@
       "web_name": "Lammens",
       "position": "GK",
       "projected_points": 2.9,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Leno",
       "position": "GK",
       "projected_points": 2.9,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Osorio",
       "position": "MID",
       "projected_points": 2.86,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Charles",
       "position": "MID",
       "projected_points": 2.85,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Castagne",
       "position": "DEF",
       "projected_points": 2.83,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Willock",
       "position": "MID",
       "projected_points": 2.83,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Pedro Porro",
@@ -1173,13 +1173,13 @@
       "web_name": "Lavia",
       "position": "MID",
       "projected_points": 2.8,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "N.Williams",
       "position": "DEF",
       "projected_points": 2.79,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "Davis",
@@ -1191,7 +1191,7 @@
       "web_name": "Affengruber",
       "position": "DEF",
       "projected_points": 2.77,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Tanaka",
@@ -1209,19 +1209,19 @@
       "web_name": "Rushworth",
       "position": "GK",
       "projected_points": 2.75,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Kamara",
       "position": "MID",
       "projected_points": 2.74,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "Henderson",
       "position": "GK",
       "projected_points": 2.72,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Tonali",
@@ -1233,13 +1233,13 @@
       "web_name": "Elanga",
       "position": "MID",
       "projected_points": 2.71,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Barcola",
       "position": "MID",
       "projected_points": 2.69,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Giles",
@@ -1251,25 +1251,25 @@
       "web_name": "Sels",
       "position": "GK",
       "projected_points": 2.64,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Mings",
       "position": "DEF",
       "projected_points": 2.61,
-      "actual_points": 0
+      "actual_points": -4
     },
     {
       "web_name": "Maguire",
       "position": "DEF",
       "projected_points": 2.61,
-      "actual_points": 0
+      "actual_points": 8
     },
     {
       "web_name": "Richards",
       "position": "DEF",
       "projected_points": 2.6,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Mu\u00f1oz",
@@ -1281,19 +1281,19 @@
       "web_name": "Henderson",
       "position": "MID",
       "projected_points": 2.59,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Jair Cunha",
       "position": "DEF",
       "projected_points": 2.58,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Berge",
       "position": "MID",
       "projected_points": 2.56,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Costinha",
@@ -1305,13 +1305,13 @@
       "web_name": "Diop",
       "position": "DEF",
       "projected_points": 2.54,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Pau",
       "position": "DEF",
       "projected_points": 2.53,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Okafor",
@@ -1323,7 +1323,7 @@
       "web_name": "J.Ramsey",
       "position": "MID",
       "projected_points": 2.48,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "Armstrong",
@@ -1347,13 +1347,13 @@
       "web_name": "van Ewijk",
       "position": "DEF",
       "projected_points": 2.43,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Eze",
       "position": "MID",
       "projected_points": 2.4,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Longstaff",
@@ -1383,7 +1383,7 @@
       "web_name": "Walton",
       "position": "GK",
       "projected_points": 2.34,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Fatawu",
@@ -1395,19 +1395,19 @@
       "web_name": "Chavarria",
       "position": "DEF",
       "projected_points": 2.28,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "Dalot",
       "position": "DEF",
       "projected_points": 2.26,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "J.Timber",
       "position": "DEF",
       "projected_points": 2.24,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "O'Reilly",
@@ -1425,13 +1425,13 @@
       "web_name": "Strand Larsen",
       "position": "FWD",
       "projected_points": 2.2,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Tete",
       "position": "DEF",
       "projected_points": 2.19,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Gray",
@@ -1443,7 +1443,7 @@
       "web_name": "Lacroix",
       "position": "DEF",
       "projected_points": 2.13,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "R\u00f6hl",
@@ -1461,13 +1461,13 @@
       "web_name": "Emersonn",
       "position": "FWD",
       "projected_points": 2.12,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Luki\u0107",
       "position": "MID",
       "projected_points": 2.07,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Marmoush",
@@ -1497,13 +1497,13 @@
       "web_name": "Gusto",
       "position": "DEF",
       "projected_points": 2.04,
-      "actual_points": 0
+      "actual_points": 10
     },
     {
       "web_name": "Bassey",
       "position": "DEF",
       "projected_points": 2.04,
-      "actual_points": 0
+      "actual_points": 7
     },
     {
       "web_name": "Mitchell",
@@ -1515,7 +1515,7 @@
       "web_name": "E.Le F\u00e9e",
       "position": "MID",
       "projected_points": 2.03,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Est\u00eav\u00e3o",
@@ -1527,19 +1527,19 @@
       "web_name": "Nyoni",
       "position": "MID",
       "projected_points": 2.01,
-      "actual_points": 0
+      "actual_points": 7
     },
     {
       "web_name": "Canvot",
       "position": "DEF",
       "projected_points": 2.0,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "McAtee",
       "position": "MID",
       "projected_points": 1.97,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Bouaddi",
@@ -1557,13 +1557,13 @@
       "web_name": "Milenkovi\u0107",
       "position": "DEF",
       "projected_points": 1.94,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Osula",
       "position": "FWD",
       "projected_points": 1.9,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "George",
@@ -1575,19 +1575,19 @@
       "web_name": "Clarke",
       "position": "MID",
       "projected_points": 1.85,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Khalaili",
       "position": "DEF",
       "projected_points": 1.84,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Botman",
       "position": "DEF",
       "projected_points": 1.82,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Dasilva",
@@ -1617,25 +1617,25 @@
       "web_name": "Gonzalo",
       "position": "FWD",
       "projected_points": 1.66,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Yarmoliuk",
       "position": "MID",
       "projected_points": 1.65,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Grimes",
       "position": "MID",
       "projected_points": 1.61,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Dorgu",
       "position": "MID",
       "projected_points": 1.57,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Wissa",
@@ -1671,19 +1671,19 @@
       "web_name": "Ngumoha",
       "position": "MID",
       "projected_points": 1.51,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "Igor Jesus",
       "position": "FWD",
       "projected_points": 1.51,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Yates",
       "position": "MID",
       "projected_points": 1.5,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Hackney",
@@ -1701,13 +1701,13 @@
       "web_name": "Maeda",
       "position": "MID",
       "projected_points": 1.45,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Andrey Santos",
       "position": "MID",
       "projected_points": 1.44,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "Fofana",
@@ -1725,13 +1725,13 @@
       "web_name": "Gboho",
       "position": "MID",
       "projected_points": 1.39,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Christie",
       "position": "MID",
       "projected_points": 1.38,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Mingueza",
@@ -1743,19 +1743,19 @@
       "web_name": "Mazraoui",
       "position": "DEF",
       "projected_points": 1.36,
-      "actual_points": 0
+      "actual_points": 8
     },
     {
       "web_name": "Mbaye",
       "position": "MID",
       "projected_points": 1.35,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Hamer",
       "position": "MID",
       "projected_points": 1.35,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Tel",
@@ -1767,7 +1767,7 @@
       "web_name": "I.Sangar\u00e9",
       "position": "MID",
       "projected_points": 1.3,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Foden",
@@ -1785,13 +1785,13 @@
       "web_name": "McNeil",
       "position": "MID",
       "projected_points": 1.16,
-      "actual_points": 0
+      "actual_points": 5
     },
     {
       "web_name": "Hincapie",
       "position": "DEF",
       "projected_points": 1.15,
-      "actual_points": 0
+      "actual_points": 8
     },
     {
       "web_name": "Flemming",
@@ -1803,7 +1803,7 @@
       "web_name": "Mason-Clark",
       "position": "MID",
       "projected_points": 1.13,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Mosquera",
@@ -1815,7 +1815,7 @@
       "web_name": "Saliba",
       "position": "DEF",
       "projected_points": 1.09,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Cherif",
@@ -1839,7 +1839,7 @@
       "web_name": "Ballard",
       "position": "DEF",
       "projected_points": 1.03,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "James",
@@ -1887,7 +1887,7 @@
       "web_name": "Kroupi.Jr",
       "position": "MID",
       "projected_points": 0.93,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Wan-Bissaka",
@@ -1905,7 +1905,7 @@
       "web_name": "Zirkzee",
       "position": "FWD",
       "projected_points": 0.91,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Welbeck",
@@ -1947,13 +1947,13 @@
       "web_name": "Barkley",
       "position": "MID",
       "projected_points": 0.83,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Nketiah",
       "position": "FWD",
       "projected_points": 0.83,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Cho",
@@ -1965,19 +1965,19 @@
       "web_name": "Matusiwa",
       "position": "MID",
       "projected_points": 0.78,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Gy\u00f6keres",
       "position": "FWD",
       "projected_points": 0.78,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Tutierov",
       "position": "MID",
       "projected_points": 0.78,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Adli",
@@ -1989,7 +1989,7 @@
       "web_name": "Onyeka",
       "position": "MID",
       "projected_points": 0.76,
-      "actual_points": 0
+      "actual_points": -1
     },
     {
       "web_name": "Bergvall",
@@ -2013,13 +2013,13 @@
       "web_name": "Gomez",
       "position": "DEF",
       "projected_points": 0.73,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Cook",
       "position": "MID",
       "projected_points": 0.71,
-      "actual_points": 0
+      "actual_points": 3
     },
     {
       "web_name": "Wieffer",
@@ -2061,13 +2061,13 @@
       "web_name": "Larsson",
       "position": "MID",
       "projected_points": 0.58,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Aina",
       "position": "DEF",
       "projected_points": 0.56,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Sch\u00e4r",
@@ -2091,19 +2091,19 @@
       "web_name": "Philogene",
       "position": "MID",
       "projected_points": 0.53,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Madjo",
       "position": "FWD",
       "projected_points": 0.52,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Diouf",
       "position": "DEF",
       "projected_points": 0.51,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Frimpong",
@@ -2133,7 +2133,7 @@
       "web_name": "Kevin",
       "position": "MID",
       "projected_points": 0.43,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "De Ligt",
@@ -2151,7 +2151,7 @@
       "web_name": "Netz",
       "position": "DEF",
       "projected_points": 0.4,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Minteh",
@@ -2181,7 +2181,7 @@
       "web_name": "Akpom",
       "position": "FWD",
       "projected_points": 0.37,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Gelhardt",
@@ -2193,37 +2193,37 @@
       "web_name": "Simms",
       "position": "FWD",
       "projected_points": 0.35,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Koumas",
       "position": "MID",
       "projected_points": 0.34,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Cairney",
       "position": "MID",
       "projected_points": 0.32,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Brooks",
       "position": "MID",
       "projected_points": 0.31,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Guessand",
       "position": "MID",
       "projected_points": 0.31,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Carvalho",
       "position": "MID",
       "projected_points": 0.31,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "Tour\u00e9",
@@ -2247,7 +2247,7 @@
       "web_name": "Tsimikas",
       "position": "DEF",
       "projected_points": 0.27,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Tchaouna",
@@ -2277,7 +2277,7 @@
       "web_name": "Quenda",
       "position": "MID",
       "projected_points": 0.22,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Dominguez",
@@ -2307,7 +2307,7 @@
       "web_name": "Dowman",
       "position": "MID",
       "projected_points": 0.2,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Kulusevski",
@@ -2325,7 +2325,7 @@
       "web_name": "Bamba",
       "position": "MID",
       "projected_points": 0.18,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Hjert\u00f8-Dahl",
@@ -2337,7 +2337,7 @@
       "web_name": "Rodr\u00edguez",
       "position": "FWD",
       "projected_points": 0.17,
-      "actual_points": 0
+      "actual_points": 4
     },
     {
       "web_name": "Svoboda",
@@ -2349,7 +2349,7 @@
       "web_name": "Zubimendi",
       "position": "MID",
       "projected_points": 0.17,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "McNair",
@@ -2391,7 +2391,7 @@
       "web_name": "Diakit\u00e9",
       "position": "DEF",
       "projected_points": 0.12,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Osman",
@@ -2415,13 +2415,13 @@
       "web_name": "Gozo",
       "position": "MID",
       "projected_points": 0.1,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Hughes",
       "position": "MID",
       "projected_points": 0.1,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Allan",
@@ -2439,7 +2439,7 @@
       "web_name": "Jocelin.T",
       "position": "MID",
       "projected_points": 0.1,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Reed",
@@ -2469,7 +2469,7 @@
       "web_name": "Soler",
       "position": "DEF",
       "projected_points": 0.08,
-      "actual_points": 0
+      "actual_points": 8
     },
     {
       "web_name": "Jebbison",
@@ -2523,7 +2523,7 @@
       "web_name": "Chiesa",
       "position": "MID",
       "projected_points": 0.07,
-      "actual_points": 0
+      "actual_points": 6
     },
     {
       "web_name": "J.Angulo",
@@ -2553,7 +2553,7 @@
       "web_name": "Smith Rowe",
       "position": "MID",
       "projected_points": 0.06,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Bogarde",
@@ -2673,7 +2673,7 @@
       "web_name": "Leoni",
       "position": "DEF",
       "projected_points": 0.0,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Mamardashvili",
@@ -2847,7 +2847,7 @@
       "web_name": "Gittens",
       "position": "MID",
       "projected_points": 0.0,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Ibrahim",
@@ -2865,7 +2865,7 @@
       "web_name": "Fletcher",
       "position": "MID",
       "projected_points": 0.0,
-      "actual_points": 0
+      "actual_points": 1
     },
     {
       "web_name": "Bendito Mantato",
