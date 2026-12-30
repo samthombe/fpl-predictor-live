@@ -3,13 +3,13 @@
   "final": false,
   "universe": "players available at snapshot time",
   "n": 506,
-  "mae": 1.851,
-  "rmse": 2.726,
-  "bias": 1.35,
-  "mae_played": 2.547,
+  "mae": 1.849,
+  "rmse": 2.722,
+  "bias": 1.352,
+  "mae_played": 2.537,
   "rank_corr": 0.256,
-  "mae_form": 1.73,
-  "mae_ppg": 2.029,
+  "mae_form": 1.728,
+  "mae_ppg": 2.027,
   "top20_hit": 0.05,
   "captain_pick": "Haaland",
   "captain_actual": 2,
@@ -17,7 +17,7 @@
   "by_position": [
     {
       "position": "DEF",
-      "mae": 2.107,
+      "mae": 2.095,
       "n": 166
     },
     {
@@ -32,7 +32,7 @@
     },
     {
       "position": "MID",
-      "mae": 1.83,
+      "mae": 1.835,
       "n": 227
     }
   ],
@@ -166,21 +166,21 @@
       "actual_minutes": 90
     },
     {
-      "web_name": "Hadjam",
-      "position": "DEF",
-      "team": "BHA",
-      "projected_points": 0.3,
-      "actual_points": 6,
-      "error": -5.7,
-      "actual_minutes": 90
-    },
-    {
       "web_name": "Rodon",
       "position": "DEF",
       "team": "LEE",
       "projected_points": 0.46,
       "actual_points": 6,
       "error": -5.54,
+      "actual_minutes": 90
+    },
+    {
+      "web_name": "Tarkowski",
+      "position": "DEF",
+      "team": "EVE",
+      "projected_points": 2.94,
+      "actual_points": 8,
+      "error": -5.06,
       "actual_minutes": 90
     }
   ],
@@ -1761,7 +1761,7 @@
       "web_name": "Tel",
       "position": "MID",
       "projected_points": 1.34,
-      "actual_points": 5
+      "actual_points": 6
     },
     {
       "web_name": "I.Sangar\u00e9",
@@ -2235,7 +2235,7 @@
       "web_name": "Hadjam",
       "position": "DEF",
       "projected_points": 0.3,
-      "actual_points": 6
+      "actual_points": 4
     },
     {
       "web_name": "Davies",
