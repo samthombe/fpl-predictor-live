@@ -4,16 +4,16 @@
   "universe": "players available at snapshot time",
   "n": 506,
   "mae": 1.642,
-  "rmse": 2.687,
-  "bias": 0.063,
+  "rmse": 2.691,
+  "bias": 0.057,
   "mae_played": 2.361,
-  "rank_corr": 0.611,
-  "mae_form": 1.637,
-  "mae_ppg": 1.785,
-  "top20_hit": 0.2,
+  "rank_corr": 0.613,
+  "mae_form": 1.639,
+  "mae_ppg": 1.783,
+  "top20_hit": 0.15,
   "captain_pick": "Haaland",
   "captain_actual": 2,
-  "best_actual": 17,
+  "best_actual": 16,
   "by_position": [
     {
       "position": "DEF",
@@ -32,7 +32,7 @@
     },
     {
       "position": "MID",
-      "mae": 1.659,
+      "mae": 1.66,
       "n": 227
     }
   ],
@@ -121,15 +121,6 @@
       "actual_minutes": 29
     },
     {
-      "web_name": "Rogers",
-      "position": "MID",
-      "team": "CHE",
-      "projected_points": 5.71,
-      "actual_points": 17,
-      "error": -11.29,
-      "actual_minutes": 90
-    },
-    {
       "web_name": "Rashford",
       "position": "MID",
       "team": "MUN",
@@ -154,6 +145,15 @@
       "projected_points": 5.66,
       "actual_points": 16,
       "error": -10.34,
+      "actual_minutes": 90
+    },
+    {
+      "web_name": "Rogers",
+      "position": "MID",
+      "team": "CHE",
+      "projected_points": 5.71,
+      "actual_points": 16,
+      "error": -10.29,
       "actual_minutes": 90
     },
     {
@@ -201,7 +201,7 @@
       "web_name": "B.Fernandes",
       "position": "MID",
       "projected_points": 8.52,
-      "actual_points": 10
+      "actual_points": 8
     },
     {
       "web_name": "Barnes",
@@ -303,7 +303,7 @@
       "web_name": "Rogers",
       "position": "MID",
       "projected_points": 5.71,
-      "actual_points": 17
+      "actual_points": 16
     },
     {
       "web_name": "Wirtz",
@@ -435,7 +435,7 @@
       "web_name": "Gibbs-White",
       "position": "MID",
       "projected_points": 4.92,
-      "actual_points": 8
+      "actual_points": 9
     },
     {
       "web_name": "Egan",
@@ -933,7 +933,7 @@
       "web_name": "Shaw",
       "position": "DEF",
       "projected_points": 3.31,
-      "actual_points": 5
+      "actual_points": 7
     },
     {
       "web_name": "Donnarumma",
@@ -969,7 +969,7 @@
       "web_name": "Madueke",
       "position": "MID",
       "projected_points": 3.22,
-      "actual_points": 7
+      "actual_points": 6
     },
     {
       "web_name": "Andr\u00e9s",
@@ -1263,7 +1263,7 @@
       "web_name": "Maguire",
       "position": "DEF",
       "projected_points": 2.61,
-      "actual_points": 8
+      "actual_points": 10
     },
     {
       "web_name": "Richards",
@@ -1419,7 +1419,7 @@
       "web_name": "Robinson",
       "position": "DEF",
       "projected_points": 2.22,
-      "actual_points": 0
+      "actual_points": 2
     },
     {
       "web_name": "Strand Larsen",
@@ -1527,7 +1527,7 @@
       "web_name": "Nyoni",
       "position": "MID",
       "projected_points": 2.01,
-      "actual_points": 7
+      "actual_points": 9
     },
     {
       "web_name": "Canvot",
@@ -1743,7 +1743,7 @@
       "web_name": "Mazraoui",
       "position": "DEF",
       "projected_points": 1.36,
-      "actual_points": 8
+      "actual_points": 6
     },
     {
       "web_name": "Mbaye",
