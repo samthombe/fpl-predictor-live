@@ -1,6 +1,6 @@
 {
   "gw": 18,
-  "final": false,
+  "final": true,
   "universe": "players available at snapshot time",
   "n": 506,
   "mae": 1.642,
