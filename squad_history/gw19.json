@@ -1,8 +1,8 @@
 {
   "gw": 19,
   "deadline_time": "2027-01-01T18:30:00+00:00",
-  "generated_at": "2027-01-01T01:14:44.104736+00:00",
-  "hours_before_deadline": 17.25,
+  "generated_at": "2027-01-01T09:25:05.246317+00:00",
+  "hours_before_deadline": 9.08,
   "budget": 100.0,
   "squad_proj_pts": 91.09,
   "xi_proj_pts": 78.98,
@@ -19,7 +19,7 @@
       "projected_points": 7.136,
       "predicted_floor": 4.995,
       "predicted_ceiling": 9.276,
-      "selected_by_percent": 29.1
+      "selected_by_percent": 29.0
     },
     {
       "web_name": "De Cuyper",
@@ -39,7 +39,7 @@
       "projected_points": 6.068,
       "predicted_floor": 4.248,
       "predicted_ceiling": 7.889,
-      "selected_by_percent": 2.0
+      "selected_by_percent": 2.1
     },
     {
       "web_name": "Silva",
@@ -79,7 +79,7 @@
       "projected_points": 7.581,
       "predicted_floor": 5.307,
       "predicted_ceiling": 9.855,
-      "selected_by_percent": 30.2
+      "selected_by_percent": 30.3
     },
     {
       "web_name": "Wirtz",
@@ -89,7 +89,7 @@
       "projected_points": 7.47,
       "predicted_floor": 5.229,
       "predicted_ceiling": 9.711,
-      "selected_by_percent": 37.6
+      "selected_by_percent": 38.0
     },
     {
       "web_name": "Gro\u00df",
@@ -99,7 +99,7 @@
       "projected_points": 7.225,
       "predicted_floor": 5.057,
       "predicted_ceiling": 9.392,
-      "selected_by_percent": 49.2
+      "selected_by_percent": 49.1
     },
     {
       "web_name": "Manzambi",
@@ -109,7 +109,7 @@
       "projected_points": 6.727,
       "predicted_floor": 4.709,
       "predicted_ceiling": 8.745,
-      "selected_by_percent": 12.8
+      "selected_by_percent": 12.9
     },
     {
       "web_name": "Haaland",
@@ -119,7 +119,7 @@
       "projected_points": 8.95,
       "predicted_floor": 6.265,
       "predicted_ceiling": 11.635,
-      "selected_by_percent": 78.9
+      "selected_by_percent": 78.8
     }
   ],
   "bench": [
@@ -131,7 +131,7 @@
       "projected_points": 5.534,
       "predicted_floor": 3.874,
       "predicted_ceiling": 7.195,
-      "selected_by_percent": 12.1
+      "selected_by_percent": 12.2
     },
     {
       "web_name": "Hume",
@@ -141,7 +141,7 @@
       "projected_points": 5.728,
       "predicted_floor": 4.01,
       "predicted_ceiling": 7.447,
-      "selected_by_percent": 4.1
+      "selected_by_percent": 4.2
     },
     {
       "web_name": "Ansah",
