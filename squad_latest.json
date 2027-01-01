@@ -1,12 +1,12 @@
 {
   "gw": 19,
   "deadline_time": "2027-01-01T18:30:00+00:00",
-  "generated_at": "2026-12-31T19:45:01.619488+00:00",
-  "hours_before_deadline": 22.75,
+  "generated_at": "2027-01-01T01:14:44.104736+00:00",
+  "hours_before_deadline": 17.25,
   "budget": 100.0,
-  "squad_proj_pts": 94.39,
+  "squad_proj_pts": 91.09,
   "xi_proj_pts": 78.98,
-  "cost": 99.9,
+  "cost": 100.0,
   "captain": "Haaland",
   "vice": "De Cuyper",
   "differential": "Elvedi",
@@ -19,7 +19,7 @@
       "projected_points": 7.136,
       "predicted_floor": 4.995,
       "predicted_ceiling": 9.276,
-      "selected_by_percent": 29.2
+      "selected_by_percent": 29.1
     },
     {
       "web_name": "De Cuyper",
@@ -29,17 +29,17 @@
       "projected_points": 8.521,
       "predicted_floor": 5.965,
       "predicted_ceiling": 11.077,
-      "selected_by_percent": 56.9
+      "selected_by_percent": 56.8
     },
     {
       "web_name": "Elvedi",
       "position": "DEF",
       "team": "LEE",
-      "price_m": 4.5,
+      "price_m": 4.6,
       "projected_points": 6.068,
       "predicted_floor": 4.248,
       "predicted_ceiling": 7.889,
-      "selected_by_percent": 1.9
+      "selected_by_percent": 2.0
     },
     {
       "web_name": "Silva",
@@ -55,7 +55,7 @@
       "web_name": "Bogle",
       "position": "DEF",
       "team": "LEE",
-      "price_m": 4.9,
+      "price_m": 5.0,
       "projected_points": 5.844,
       "predicted_floor": 4.091,
       "predicted_ceiling": 7.598,
@@ -85,11 +85,11 @@
       "web_name": "Wirtz",
       "position": "MID",
       "team": "LIV",
-      "price_m": 8.0,
+      "price_m": 8.1,
       "projected_points": 7.47,
       "predicted_floor": 5.229,
       "predicted_ceiling": 9.711,
-      "selected_by_percent": 37.3
+      "selected_by_percent": 37.6
     },
     {
       "web_name": "Gro\u00df",
@@ -99,7 +99,7 @@
       "projected_points": 7.225,
       "predicted_floor": 5.057,
       "predicted_ceiling": 9.392,
-      "selected_by_percent": 49.3
+      "selected_by_percent": 49.2
     },
     {
       "web_name": "Manzambi",
@@ -141,27 +141,27 @@
       "projected_points": 5.728,
       "predicted_floor": 4.01,
       "predicted_ceiling": 7.447,
-      "selected_by_percent": 4.0
+      "selected_by_percent": 4.1
     },
     {
-      "web_name": "Thomas-Asante",
+      "web_name": "Ansah",
       "position": "FWD",
-      "team": "COV",
-      "price_m": 5.0,
-      "projected_points": 3.746,
-      "predicted_floor": 2.622,
-      "predicted_ceiling": 4.87,
-      "selected_by_percent": 1.0
+      "team": "HUL",
+      "price_m": 4.9,
+      "projected_points": 0.766,
+      "predicted_floor": 0.537,
+      "predicted_ceiling": 0.996,
+      "selected_by_percent": 0.1
     },
     {
-      "web_name": "Ezenwata",
+      "web_name": "J.Angulo",
       "position": "FWD",
-      "team": "CHE",
-      "price_m": 4.5,
-      "projected_points": 0.399,
-      "predicted_floor": 0.279,
-      "predicted_ceiling": 0.519,
-      "selected_by_percent": 0.0
+      "team": "SUN",
+      "price_m": 4.4,
+      "projected_points": 0.074,
+      "predicted_floor": 0.052,
+      "predicted_ceiling": 0.096,
+      "selected_by_percent": 0.6
     }
   ]
 }
