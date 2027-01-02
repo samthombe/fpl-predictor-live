@@ -3,13 +3,13 @@
   "final": false,
   "universe": "players available at snapshot time",
   "n": 512,
-  "mae": 1.865,
-  "rmse": 2.683,
-  "bias": 1.754,
-  "mae_played": 2.409,
+  "mae": 1.866,
+  "rmse": 2.689,
+  "bias": 1.752,
+  "mae_played": 2.441,
   "rank_corr": 0.172,
-  "mae_form": 1.684,
-  "mae_ppg": 2.134,
+  "mae_form": 1.686,
+  "mae_ppg": 2.136,
   "top20_hit": 0.1,
   "captain_pick": "Haaland",
   "captain_actual": 0,
@@ -32,7 +32,7 @@
     },
     {
       "position": "MID",
-      "mae": 1.932,
+      "mae": 1.937,
       "n": 230
     }
   ],
@@ -116,8 +116,8 @@
       "position": "MID",
       "team": "EVE",
       "projected_points": 0.26,
-      "actual_points": 8,
-      "error": -7.74,
+      "actual_points": 9,
+      "error": -8.74,
       "actual_minutes": 90
     },
     {
@@ -2289,7 +2289,7 @@
       "web_name": "Alcaraz",
       "position": "MID",
       "projected_points": 0.26,
-      "actual_points": 8
+      "actual_points": 9
     },
     {
       "web_name": "Rodr\u00edguez",
